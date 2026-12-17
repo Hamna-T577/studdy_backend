@@ -1,9 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, logout, login
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import check_password
+from django.core.files.storage import FileSystemStorage
 from django.shortcuts import render, redirect
 
 # Create your views here.
+from django.views.decorators.cache import never_cache
+
 from myapp.models import *
 def index(request):
     return render(request,'index.html')
@@ -300,3 +304,174 @@ def forgotpass(request):
     return JsonResponse({'status':'invalid'})
 
 
+def user_login(request):
+    username=request.POST['username']
+    password=request.POST['password']
+    data=authenticate(username=username,password=password)
+    if data is not None:
+        login(request,data)
+        if data.groups.filter(name='users').exists():
+            if Students.objects.filter(LOGIN=request.user.id).exists():
+                uid=Students.objects.get(LOGIN=request.user.id).id
+                return JsonResponse({'status':'ok','uid':str(uid)})
+            else:
+                return JsonResponse({"status":'Enter correct data'})
+        else:
+            return JsonResponse({"status":'Not registered'})
+    else:
+        return JsonResponse({'status':'Enter data'})
+
+
+def user_register(request):
+    name=request.POST['name']
+    email=request.POST['email']
+    place=request.POST['place']
+    post=request.POST['post']
+    pin=request.POST['pin']
+    phone=request.POST['phone']
+    lat=request.POST['lat']
+    long=request.POST['long']
+    password=request.POST['password']
+    confirm_password=request.POST['confirmPassword']
+    photo=request.FILES['file']
+    fs=FileSystemStorage()
+    photo_path=fs.url(fs.save(photo.name,photo))
+    if User.objects.filter(username=email).exists():
+        return JsonResponse({"status":'Email already exists'})
+    elif Students.objects.filter(phone=phone).exists():
+        return JsonResponse({"status":'Phone already exists'})
+    if password==confirm_password:
+        o=User()
+        o.username=email
+        o.password=make_password(password)
+        o.save()
+        if Group.objects.filter(name='users').exists():
+            o.groups.add(Group.objects.get(name='users'))
+        else:
+            ob=Group()
+            ob.name='users'
+            ob.save()
+            o.groups.add(Group.objects.get(name='users'))
+        obj=Students()
+        obj.name=name
+        obj.email=email
+        obj.phone=phone
+        obj.place=place
+        obj.post=post
+        obj.pin=pin
+        obj.LOGIN_id=o.id
+        obj.latitude=lat
+        obj.photo=photo_path
+        obj.longitude=long
+        obj.save()
+        return JsonResponse({"status":'ok'})
+    return JsonResponse({"status":'Password Mismatch'})
+
+
+def view_profile(request):
+    ar=[]
+    uid=request.POST['uid']
+    data=Students.objects.filter(id=uid)
+    for i in data:
+        ar.append({
+            'id':i.id,
+            'name':i.name,
+            'email':i.email,
+            'phone':i.phone,
+            'place':i.place,
+            'post':i.post,
+            'pin':i.pin,
+            'photo':i.photo,
+            'lat':i.latitude,
+            'long':i.longitude,
+        })
+    return JsonResponse({"status":'ok','message':ar})
+
+def edit_profile(request):
+    uid=request.POST['uid']
+    name = request.POST['name']
+    email = request.POST['email']
+    place = request.POST['place']
+    post = request.POST['post']
+    pin = request.POST['pin']
+    phone = request.POST['phone']
+    lat = request.POST['lat']
+    long = request.POST['long']
+    photo=request.FILES['file']
+    fs=FileSystemStorage()
+    photo_path=fs.url(fs.save(photo.name,photo))
+
+    Students.objects.filter(id=uid).update(name=name,email=email,phone=phone,place=place,post=post,pin=pin,photo=photo_path,latitude=lat,longitude=long)
+    return JsonResponse({"status":"ok"})
+
+
+@login_required(login_url='/myapp/login1')
+@never_cache
+def view_users(request):
+    data=Students.objects.all()
+    return render(request,'admin/view_users.html',{'data':data})
+
+
+
+
+
+
+
+@login_required(login_url='/myapp/login1')
+@never_cache
+def add_subject(request):
+    return render(request,'admin/add_subject.html')
+
+
+
+@login_required(login_url='/myapp/login1')
+@never_cache
+def add_subject_post(request):
+    name=request.POST['name']
+    syllabus=request.POST['syllabus']
+    obj=Subject()
+    obj.subject_name=name
+    obj.syllabus=syllabus
+    obj.save()
+    messages.success(request,'Successfully Added')
+    return redirect('/myapp/view_subject#a')
+
+
+
+@login_required(login_url='/myapp/login1')
+@never_cache
+def view_subject(request):
+    data=Subject.objects.all()
+    return render(request,'admin/manage_subject.html',{'data':data})
+
+
+@login_required(login_url='/myapp/login1')
+@never_cache
+def edit_subject(request,id):
+    data=Subject.objects.get(id=id)
+    return render(request,'admin/edit_subject.html',{'data':data})
+
+
+
+@login_required(login_url='/myapp/login1')
+@never_cache
+def edit_subject_post(request):
+    name=request.POST['name']
+    syllabus=request.POST['syallabus']
+    Subject.objects.filter(id=id),update(subject_name=name,syllabus=syllabus)
+    return redirect('/myapp/view_subject#a')
+
+
+@login_required(login_url='/myapp/login1')
+@never_cache
+def view_feedback(request):
+    data=Feedback.objects.all()
+    return render(request,'admin/view_feedback.html',{'data':data})
+
+
+
+
+
+@login_required(login_url='/myapp/login1')
+@never_cache
+def add_feedback(request):

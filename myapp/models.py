@@ -14,8 +14,7 @@ class Students(models.Model):
     post=models.CharField(max_length=100)
     pin=models.CharField(max_length=100)
     photo=models.CharField(max_length=100)
-    age=models.CharField(max_length=100)
-    course=models.CharField(max_length=100)
+
 
     latitude = models.CharField(max_length=100)
     longitude = models.CharField(max_length=100)

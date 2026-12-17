@@ -1,0 +1,451 @@
+
+
+{% extends 'admin/admin_home.html' %}
+{% load static %}
+{% block body %}
+
+<!-- DataTables (Bootstrap 4 to match the base template perfectly) -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css">
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+  /* ── THEME VARIABLES ─────────────────────────── */
+  :root {
+    /* Brand Colors */
+    --brand: #1e293b;
+    --brand-dark: #0f172a;
+    --brand-light: #e2e8f0;
+    --accent-blue: #3b82f6;
+
+    /* LIGHT THEME DEFAULTS */
+    --bg-color: #f8fafc;
+    --card-bg: #ffffff;
+    --text-color: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    --hover-bg: #f1f5f9;
+  }
+
+  /* DARK THEME OVERRIDES */
+  [data-theme="dark"] {
+    --bg-color: #0f172a;
+    --card-bg: #1e293b;
+    --text-color: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --hover-bg: #334155;
+  }
+
+  /* Full width container */
+  .verified-wrap {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ── HERO HEADER ─────────────────────────────── */
+  .verified-hero {
+    background: linear-gradient(135deg, var(--brand) 0%, #334155 100%);
+    color: #fff;
+    border-radius: 16px 16px 0 0;
+    padding: 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 8px 24px rgba(30, 41, 59, 0.25);
+    flex-wrap: wrap;
+  }
+  .verified-hero .hero-avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+    flex-shrink: 0;
+  }
+  .verified-hero h2 {
+    margin: 0; font-size: 22px; font-weight: 700; color: #fff;
+  }
+  .verified-hero p {
+    margin: 4px 0 0; font-size: 13px; opacity: 0.85; color: #fff;
+  }
+
+  /* ── CARD BODY ───────────────────────────────── */
+  .verified-card {
+    background-color: var(--card-bg) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+    border-top: none;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+  }
+
+  /* ── TABLE AREA ──────────────────────────────── */
+  .table-area { padding: 20px 28px 28px; }
+
+  /* ── CUSTOM SEARCH BAR ───────────────────────── */
+  .custom-search-wrap {
+    position: relative;
+    max-width: 300px;
+    width: 100%;
+  }
+  .custom-search-wrap i {
+    position: absolute;
+    left: 14px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent-blue);
+    font-size: 15px;
+    pointer-events: none;
+  }
+  .custom-search-wrap input {
+    padding-left: 40px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-color) !important;
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+    height: 42px;
+    font-size: 14px;
+    box-shadow: none;
+    transition: all 0.2s ease;
+  }
+  .custom-search-wrap input:focus {
+    border-color: var(--accent-blue) !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  }
+  .custom-search-wrap input::placeholder {
+    color: var(--text-muted) !important;
+  }
+
+  /* ── TABLE ───────────────────────────────────── */
+  #verifiedTable {
+    width: 100% !important;
+    border-collapse: separate;
+    border-spacing: 0;
+    background-color: transparent !important;
+  }
+
+  #verifiedTable thead th {
+    background: transparent !important;
+    color: var(--text-color) !important;
+    opacity: 0.7;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 11.5px;
+    letter-spacing: 1px;
+    border-top: none;
+    border-bottom: 2px solid var(--border-color) !important;
+    padding: 16px 12px;
+    white-space: nowrap;
+  }
+
+  #verifiedTable tbody td {
+    vertical-align: middle;
+    font-size: 14px;
+    color: var(--text-color) !important;
+    padding: 16px 12px;
+    border-top: 1px solid var(--border-color) !important;
+    background-color: transparent !important;
+  }
+
+  /* Override DataTables default row colors */
+  #verifiedTable tbody tr,
+  #verifiedTable tbody tr.odd,
+  #verifiedTable tbody tr.even {
+    background-color: transparent !important;
+    transition: background 0.15s ease;
+  }
+
+  /* Theme-aware hover effect */
+  #verifiedTable tbody tr:hover {
+    background-color: var(--hover-bg) !important;
+  }
+
+  /* ── CELL STYLES ─────────────────────────────── */
+  .u-name {
+    font-weight: 700;
+    color: var(--text-color) !important;
+    font-size: 14.5px;
+  }
+  .u-meta {
+    font-size: 13px;
+    color: var(--text-muted) !important;
+    line-height: 1.6;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .u-meta i {
+    color: var(--accent-blue);
+    font-size: 12px;
+    margin-right: 4px;
+  }
+
+  /* ── BUTTONS ─────────────────────────────────── */
+  .btn-proof {
+    background: var(--brand-light);
+    color: var(--brand-dark) !important;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .btn-proof:hover {
+    background: var(--brand);
+    color: #fff !important;
+    text-decoration: none;
+  }
+
+  /* Dark mode specific styling for proof button */
+  [data-theme="dark"] .btn-proof {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa !important;
+  }
+  [data-theme="dark"] .btn-proof:hover {
+    background: var(--accent-blue);
+    color: #fff !important;
+  }
+
+  .btn-location {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--accent-blue) !important;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .btn-location:hover {
+    background: var(--accent-blue);
+    color: #fff !important;
+    text-decoration: none;
+  }
+
+  /* ── DATATABLES CONTROLS (Length, Info, Pagination) ── */
+  .dataTables_wrapper .dataTables_length label,
+  .dataTables_wrapper .dataTables_filter label,
+  .dataTables_wrapper .dataTables_info {
+    color: var(--text-color) !important;
+    font-size: 13px;
+  }
+
+  .dataTables_wrapper .dataTables_length select {
+    border: 1.5px solid var(--border-color) !important;
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+    border-radius: 8px;
+    padding: 6px 30px 6px 12px;
+    outline: none;
+  }
+
+  .dataTables_wrapper .dataTables_paginate .paginate_button {
+    border-radius: 8px !important;
+    color: var(--text-color) !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+  }
+
+  .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+  .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+    background: var(--brand) !important;
+    color: #fff !important;
+    border: 1px solid var(--brand) !important;
+  }
+
+  .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    background: var(--hover-bg) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+  }
+
+  .dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+  .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover {
+    color: var(--text-muted) !important;
+    opacity: 0.5;
+  }
+
+  @media (max-width: 768px) {
+    .verified-hero { padding: 22px 20px; }
+    .table-area { padding: 20px 16px 20px; }
+  }
+</style>
+
+<!-- Wrapped in col-12 to fit the Admin Home grid -->
+<div class="col-12">
+  <div class="verified-wrap">
+
+    <!-- ── HERO ───────────────────────────────── -->
+    <div class="verified-hero">
+      <div class="hero-avatar">
+        <i class="bi bi-shield-check"></i>
+      </div>
+      <div>
+        <h2>Users</h2>
+        <p>View details of Users</p>
+      </div>
+    </div>
+
+    <!-- ── CARD ───────────────────────────────── -->
+    <div class="verified-card">
+
+      <!-- Table area -->
+      <div class="table-area">
+
+        <!-- CONTROLS: Length Menu & Custom Search -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+
+          <!-- Left side: Length Menu will be moved here by JS -->
+          <div id="lengthMenuWrapper"></div>
+
+          <!-- Right side: Custom Search Bar -->
+          <div class="custom-search-wrap mt-3 mt-sm-0">
+            <i class="bi bi-search"></i>
+            <input type="text" id="globalSearch" class="form-control" placeholder="Search ...">
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table id="verifiedTable" class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Sl. No.</th>
+                  <th>Users Details</th>
+
+                <th>Address</th>
+
+                <th>Proof</th>
+                  <th>location</th>
+
+              </tr>
+            </thead>
+
+
+
+
+
+
+            <tbody>
+              {% for i in data %}
+              <tr>
+                <!-- Serial number -->
+                <td>{{ forloop.counter }}</td>
+
+
+                <td>
+                    <div class="u-name">{{ i.name }}</div>
+
+                    <div class="u-name"><i class="bi bi-envelope"></i> {{ i.email }}</div>
+
+                  <div class="u-meta"><i class="bi bi-telephone"></i> {{ i.phone }}</div>
+                </td>
+
+
+
+                <!-- Address -->
+                <td>
+                  <div class="u-meta"><strong>Place:</strong> {{ i.place }}</div>
+                  <div class="u-meta"><strong>Post:</strong> {{ i.post }}</div>
+                  <div class="u-meta"><strong>PIN:</strong> {{ i.pin }}</div>
+                </td>
+
+                <!-- Proof -->
+                <td>
+                  {% if i.photo %}
+                    <a href="{{ i.photo }}" target="_blank" class="btn-proof">
+                      <i class="bi bi-file-earmark-text"></i> View
+                    </a>
+                  {% else %}
+                    <span style="color: var(--text-muted) !important; font-size: 12px;">N/A</span>
+                  {% endif %}
+                </td>
+
+
+                <!-- Location -->
+                <td>
+                  <a href="https://www.google.com/maps/?q={{ i.latitude }},{{ i.longitude }}"
+                     target="_blank"
+                     class="btn-location">
+                    <i class="bi bi-geo-alt"></i> Track
+                  </a>
+                </td>
+
+
+
+
+              </tr>
+              {% endfor %}
+            </tbody>
+
+
+
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
+
+<script>
+// Wrap in an IIFE to prevent scope conflicts with base template scripts
+(function ($) {
+    "use strict";
+
+    $(document).ready(function () {
+        // 1. Initialize DataTables
+        var table = $('#verifiedTable').DataTable({
+            pageLength: 5,
+            lengthMenu: [5, 10, 25, 50],
+            order: [],
+
+            // Layout: We omit 'f' (default search) to use our custom one.
+            dom: "<'row'<'col-sm-12'l>>" +
+                 "<'row'<'col-sm-12'tr>>" +
+                 "<'row mt-3'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+
+            language: {
+                lengthMenu: "Show _MENU_ entries",
+                info: "Showing _START_ to _END_ of _TOTAL_ shopkeepers",
+                infoEmpty: "No shopkeepers to show",
+                zeroRecords: "No matching shopkeepers found",
+                emptyTable: "No verified shopkeepers available",
+                paginate: {
+                    previous: '<i class="bi bi-chevron-left"></i>',
+                    next: '<i class="bi bi-chevron-right"></i>'
+                }
+            }
+        });
+
+        // 2. Move the length menu to our custom wrapper
+        var lengthMenu = $('.dataTables_length');
+        if (lengthMenu.length) {
+            $('#lengthMenuWrapper').append(lengthMenu);
+        }
+
+        // 3. Bind the Custom Search Bar using Event Delegation
+        $(document).on('keyup input change', '#globalSearch', function () {
+            table.search(this.value).draw();
+        });
+    });
+
+})(jQuery);
+</script>
+
+{% endblock %}

@@ -1,11 +1,1039 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Index</title>
+  <title>SleepSense for Mentors — Monitor Sleep Records &amp; Guide Users</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="SleepSense gives verified mentors a complete console to monitor users' sleep records, review ML-predicted fatigue reports and send personalised suggestions.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Existing theme assets (kept so your other pages keep working) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito+Sans:200,300,400,700,900|Roboto+Mono:300,400,500">
+  <link rel="stylesheet" href="/static/fonts/icomoon/style.css">
+  <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/css/magnific-popup.css">
+  <link rel="stylesheet" href="/static/css/jquery-ui.css">
+  <link rel="stylesheet" href="/static/css/owl.carousel.min.css">
+  <link rel="stylesheet" href="/static/css/owl.theme.default.min.css">
+  <link rel="stylesheet" href="/static/css/bootstrap-datepicker.css">
+  <link rel="stylesheet" href="/static/css/mediaelementplayer.css">
+  <link rel="stylesheet" href="/static/css/animate.css">
+  <link rel="stylesheet" href="/static/fonts/flaticon/font/flaticon.css">
+  <link rel="stylesheet" href="/static/css/fl-bigmug-line.css">
+  <link rel="stylesheet" href="/static/css/aos.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+  <style>
+    /* ============================================================
+       SleepSense — Mentor landing UI (self-contained, scoped)
+       ============================================================ */
+    :root{
+      --ink:#0a0f2c;
+      --ink-2:#141a3d;
+      --ink-3:#1b1740;
+      --violet:#7c5cff;
+      --violet-soft:#a78bfa;
+      --cyan:#22d3ee;
+      --mint:#34d399;
+      --amber:#ffb020;
+      --rose:#ff5c7a;
+      --text:#151a33;
+      --muted:#6b7392;
+      --line:rgba(15,23,42,.08);
+      --shadow-sm:0 4px 14px rgba(16,23,54,.06);
+      --shadow-md:0 18px 40px -18px rgba(16,23,54,.28);
+      --shadow-lg:0 40px 80px -40px rgba(10,15,44,.55);
+      --radius:18px;
+    }
+
+    html{scroll-behavior:smooth; scroll-padding-top:96px;}
+    body{
+      font-family:'Plus Jakarta Sans','Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif !important;
+      background:#f6f7fc !important;
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+    }
+    .ss-container{
+      width:100%;
+      max-width:1180px;
+      margin:0 auto;
+      padding:0 22px;
+    }
+
+    /* ---------- Buttons ---------- */
+    .ss-btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:10px;
+      font-weight:700;font-size:15px;letter-spacing:.2px;
+      padding:14px 26px;border-radius:999px;border:1px solid transparent;
+      text-decoration:none !important;cursor:pointer;
+      transition:transform .22s ease, box-shadow .22s ease, background .22s ease, color .22s ease, border-color .22s ease;
+      white-space:nowrap;
+    }
+    .ss-btn-primary{
+      background:linear-gradient(135deg,var(--violet) 0%, #5b6bff 55%, var(--cyan) 130%);
+      color:#fff !important;
+      box-shadow:0 14px 30px -12px rgba(124,92,255,.85);
+    }
+    .ss-btn-primary:hover{transform:translateY(-2px);box-shadow:0 20px 38px -14px rgba(124,92,255,.95);}
+    .ss-btn-ghost{
+      background:rgba(255,255,255,.08);
+      color:#fff !important;
+      border-color:rgba(255,255,255,.28);
+      backdrop-filter:blur(8px);
+    }
+    .ss-btn-ghost:hover{background:rgba(255,255,255,.16);transform:translateY(-2px);}
+    .ss-btn-dark{
+      background:#fff;color:var(--ink) !important;
+      box-shadow:0 14px 30px -16px rgba(0,0,0,.6);
+    }
+    .ss-btn-dark:hover{transform:translateY(-2px);}
+
+    /* ---------- Navbar ---------- */
+    .ss-nav{
+      position:fixed;top:0;left:0;right:0;z-index:1000;
+      padding:16px 0;
+      transition:background .3s ease, box-shadow .3s ease, padding .3s ease, border-color .3s ease;
+      border-bottom:1px solid transparent;
+    }
+    .ss-nav.is-stuck{
+      background:rgba(10,15,44,.86);
+      backdrop-filter:blur(14px);
+      -webkit-backdrop-filter:blur(14px);
+      padding:10px 0;
+      box-shadow:0 10px 30px -18px rgba(0,0,0,.9);
+      border-bottom-color:rgba(255,255,255,.08);
+    }
+    .ss-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;}
+    .ss-logo{
+      display:flex;align-items:center;gap:11px;text-decoration:none !important;
+      color:#fff;font-weight:800;font-size:21px;letter-spacing:-.3px;
+    }
+    .ss-logo-mark{
+      width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+      background:linear-gradient(140deg,var(--violet),var(--cyan));
+      box-shadow:0 10px 22px -10px rgba(124,92,255,.95);
+      font-size:18px;
+    }
+    .ss-logo span{color:var(--cyan);}
+    .ss-logo small{
+      display:block;font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;
+      color:rgba(255,255,255,.5);margin-top:1px;
+    }
+    .ss-menu{display:flex;align-items:center;gap:6px;list-style:none;margin:0;padding:0;}
+    .ss-menu a{
+      display:block;padding:10px 15px;border-radius:999px;
+      color:rgba(255,255,255,.82) !important;font-weight:600;font-size:14.5px;
+      text-decoration:none !important;transition:.2s;
+    }
+    .ss-menu a:hover{color:#fff !important;background:rgba(255,255,255,.1);}
+    .ss-nav-cta{display:flex;align-items:center;gap:10px;}
+    .ss-nav-cta .ss-btn{padding:11px 22px;font-size:14px;}
+
+    .ss-burger{
+      display:none;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.22);
+      background:rgba(255,255,255,.08);color:#fff;font-size:20px;line-height:1;cursor:pointer;
+    }
+
+    /* ---------- Hero ---------- */
+    .ss-hero{
+      position:relative;overflow:hidden;
+      padding:168px 0 108px;color:#fff;
+      background:
+        radial-gradient(1100px 560px at 82% -12%, rgba(124,92,255,.55), transparent 62%),
+        radial-gradient(880px 520px at -6% 24%, rgba(34,211,238,.26), transparent 62%),
+        radial-gradient(700px 460px at 50% 118%, rgba(255,92,122,.18), transparent 60%),
+        linear-gradient(160deg,#080d24 0%, #121838 48%, #1a1540 100%);
+    }
+    .ss-hero::before{
+      content:"";position:absolute;inset:0;pointer-events:none;
+      background-image:
+        radial-gradient(1.6px 1.6px at 12% 22%, rgba(255,255,255,.85), transparent),
+        radial-gradient(1.4px 1.4px at 28% 62%, rgba(255,255,255,.6), transparent),
+        radial-gradient(1.8px 1.8px at 47% 18%, rgba(255,255,255,.75), transparent),
+        radial-gradient(1.3px 1.3px at 63% 74%, rgba(255,255,255,.55), transparent),
+        radial-gradient(1.7px 1.7px at 78% 34%, rgba(255,255,255,.8), transparent),
+        radial-gradient(1.4px 1.4px at 90% 66%, rgba(255,255,255,.6), transparent),
+        radial-gradient(1.5px 1.5px at 6% 78%, rgba(255,255,255,.5), transparent),
+        radial-gradient(1.6px 1.6px at 36% 8%, rgba(255,255,255,.65), transparent);
+      opacity:.9;
+      animation:ssTwinkle 6s ease-in-out infinite alternate;
+    }
+    @keyframes ssTwinkle{from{opacity:.45}to{opacity:.95}}
+    .ss-hero-glow{
+      position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;
+    }
+    .ss-hero-glow.g1{width:420px;height:420px;background:rgba(124,92,255,.45);top:-120px;right:-80px;}
+    .ss-hero-glow.g2{width:360px;height:360px;background:rgba(34,211,238,.28);bottom:-140px;left:-110px;}
+
+    .ss-hero-grid{
+      position:relative;z-index:2;
+      display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;
+    }
+    .ss-pill{
+      display:inline-flex;align-items:center;gap:9px;
+      padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.2px;
+      background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);
+      color:#e8e9ff;margin-bottom:22px;backdrop-filter:blur(8px);
+    }
+    .ss-dot{
+      width:8px;height:8px;border-radius:50%;background:var(--mint);
+      box-shadow:0 0 0 0 rgba(52,211,153,.8);animation:ssPulse 2s infinite;
+    }
+    @keyframes ssPulse{
+      0%{box-shadow:0 0 0 0 rgba(52,211,153,.7)}
+      70%{box-shadow:0 0 0 10px rgba(52,211,153,0)}
+      100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}
+    }
+    .ss-hero h1{
+      font-size:clamp(2.3rem,4.6vw,3.9rem);
+      line-height:1.06;font-weight:800;letter-spacing:-1.6px;margin:0 0 20px;
+    }
+    .ss-grad{
+      background:linear-gradient(100deg,var(--cyan),var(--violet-soft) 55%,#ffa8c0);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    .ss-lead{
+      font-size:17px;line-height:1.75;color:rgba(232,233,255,.78);
+      max-width:540px;margin:0 0 30px;
+    }
+    .ss-hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:30px;}
+    .ss-hero-points{
+      list-style:none;display:flex;flex-wrap:wrap;gap:10px 26px;margin:0;padding:0;
+      font-size:14px;color:rgba(232,233,255,.68);font-weight:500;
+    }
+    .ss-hero-points li{display:flex;align-items:center;gap:8px;}
+    .ss-hero-points li::before{
+      content:"✓";display:grid;place-items:center;width:18px;height:18px;border-radius:50%;
+      font-size:11px;font-weight:800;color:#06251b;background:linear-gradient(135deg,var(--mint),#7ef0c4);
+    }
+
+    /* ---------- Hero mentor console mock ---------- */
+    .ss-glass{
+      position:relative;
+      background:linear-gradient(160deg, rgba(255,255,255,.15), rgba(255,255,255,.05));
+      border:1px solid rgba(255,255,255,.2);
+      border-radius:26px;padding:24px;
+      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+      box-shadow:var(--shadow-lg);
+      animation:ssFloat 7s ease-in-out infinite;
+    }
+    @keyframes ssFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+    .ss-glass-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px;}
+    .ss-glass-label{
+      font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
+      color:rgba(255,255,255,.55);display:block;margin-bottom:4px;
+    }
+    .ss-glass-head h3{font-size:19px;font-weight:700;color:#fff;margin:0;}
+    .ss-chip{
+      font-size:12px;font-weight:700;padding:7px 13px;border-radius:999px;white-space:nowrap;
+      display:inline-flex;align-items:center;gap:7px;
+    }
+    .ss-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;}
+    .ss-chip-low{background:rgba(52,211,153,.16);color:#5df0b6;border:1px solid rgba(52,211,153,.35);}
+    .ss-chip-mid{background:rgba(255,176,32,.16);color:#ffc861;border:1px solid rgba(255,176,32,.35);}
+    .ss-chip-high{background:rgba(255,92,122,.16);color:#ff90a5;border:1px solid rgba(255,92,122,.35);}
+
+    /* user list inside console */
+    .ss-user-list{display:flex;flex-direction:column;gap:9px;}
+    .ss-user-row{
+      display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:13px;
+      background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);
+      transition:background .2s;
+    }
+    .ss-user-row:hover{background:rgba(255,255,255,.11);}
+    .ss-user-av{
+      width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+      font-size:12px;font-weight:800;color:#fff;letter-spacing:.4px;
+      background:linear-gradient(140deg,var(--violet),var(--cyan));
+      box-shadow:0 8px 16px -8px rgba(124,92,255,.9);
+    }
+    .ss-user-info{flex:1;min-width:0;}
+    .ss-user-info b{
+      display:block;font-size:13px;font-weight:700;color:#fff;line-height:1.25;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+    .ss-user-info small{font-size:11px;font-weight:500;color:rgba(255,255,255,.5);}
+    .ss-user-row .ss-chip{font-size:10.5px;padding:5px 10px;gap:5px;}
+
+    .ss-console-foot{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px;}
+    .ss-mini-row{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      font-size:12.5px;padding:9px 12px;border-radius:11px;
+      background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);
+    }
+    .ss-mini-row span{color:rgba(255,255,255,.6);font-weight:500;}
+    .ss-mini-row strong{color:#fff;font-weight:700;}
+
+    .ss-floating{
+      position:absolute;left:-26px;bottom:34px;z-index:3;
+      display:flex;align-items:center;gap:11px;
+      background:#fff;color:var(--ink);border-radius:15px;padding:12px 16px;
+      box-shadow:0 24px 44px -22px rgba(0,0,0,.7);
+      animation:ssFloat 6s ease-in-out infinite reverse;
+    }
+    .ss-floating .ico{
+      width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;
+      background:linear-gradient(135deg,#eef0ff,#e2fbf6);
+    }
+    .ss-floating b{display:block;font-size:13px;line-height:1.2;}
+    .ss-floating small{font-size:11px;color:var(--muted);}
+
+    /* ---------- Stats ---------- */
+    .ss-stats{position:relative;z-index:3;margin-top:-46px;}
+    .ss-stats-inner{
+      display:grid;grid-template-columns:repeat(4,1fr);
+      background:#fff;border-radius:22px;box-shadow:var(--shadow-md);
+      border:1px solid var(--line);overflow:hidden;
+    }
+    .ss-stat{padding:26px 22px;text-align:center;border-right:1px solid var(--line);}
+    .ss-stat:last-child{border-right:none;}
+    .ss-stat b{
+      display:block;font-size:29px;font-weight:800;letter-spacing:-1px;
+      background:linear-gradient(120deg,var(--violet),#3d8bff 60%,var(--cyan));
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    .ss-stat span{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.2px;}
+
+    /* ---------- Sections ---------- */
+    .ss-section{padding:96px 0;}
+    .ss-section.alt{background:#fff;}
+    .ss-head{max-width:680px;margin:0 auto 54px;text-align:center;}
+    .ss-eyebrow{
+      display:inline-block;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+      color:var(--violet);background:rgba(124,92,255,.1);
+      padding:7px 15px;border-radius:999px;margin-bottom:16px;
+    }
+    .ss-head h2{
+      font-size:clamp(1.75rem,3.2vw,2.6rem);font-weight:800;letter-spacing:-1.2px;
+      margin:0 0 14px;color:var(--ink);line-height:1.14;
+    }
+    .ss-head p{font-size:16px;line-height:1.75;color:var(--muted);margin:0;}
+
+    /* ---------- Feature cards ---------- */
+    .ss-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+    .ss-feature{
+      position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+      padding:30px 26px;box-shadow:var(--shadow-sm);
+      transition:transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+      overflow:hidden;
+    }
+    .ss-feature::after{
+      content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+      background:linear-gradient(135deg,rgba(124,92,255,.07),transparent 55%);
+      opacity:0;transition:opacity .3s;
+    }
+    .ss-feature:hover{transform:translateY(-6px);box-shadow:var(--shadow-md);border-color:rgba(124,92,255,.28);}
+    .ss-feature:hover::after{opacity:1;}
+    .ss-icon{
+      width:52px;height:52px;border-radius:15px;display:grid;place-items:center;
+      font-size:23px;margin-bottom:18px;
+      background:linear-gradient(140deg,rgba(124,92,255,.14),rgba(34,211,238,.16));
+      border:1px solid rgba(124,92,255,.15);
+    }
+    .ss-feature h3{font-size:17.5px;font-weight:700;margin:0 0 9px;color:var(--ink);letter-spacing:-.3px;}
+    .ss-feature p{font-size:14.5px;line-height:1.7;color:var(--muted);margin:0;}
+
+    /* ---------- Steps ---------- */
+    .ss-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;counter-reset:step;}
+    .ss-step{
+      position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+      padding:30px 24px;box-shadow:var(--shadow-sm);transition:.3s;
+    }
+    .ss-step:hover{transform:translateY(-5px);box-shadow:var(--shadow-md);}
+    .ss-step-num{
+      counter-increment:step;
+      width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+      font-size:16px;font-weight:800;color:#fff;margin-bottom:16px;
+      background:linear-gradient(140deg,var(--violet),#4f7dff);
+      box-shadow:0 12px 22px -12px rgba(124,92,255,.9);
+    }
+    .ss-step-num::before{content:"0" counter(step);}
+    .ss-step h3{font-size:16.5px;font-weight:700;margin:0 0 8px;color:var(--ink);}
+    .ss-step p{font-size:14px;line-height:1.68;color:var(--muted);margin:0;}
+
+    /* ---------- Fatigue risk levels ---------- */
+    .ss-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+    .ss-level{
+      border-radius:var(--radius);padding:28px 26px;position:relative;overflow:hidden;
+      border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);
+      transition:transform .3s ease, box-shadow .3s ease;
+    }
+    .ss-level:hover{transform:translateY(-5px);box-shadow:var(--shadow-md);}
+    .ss-level-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+    .ss-level-badge{
+      width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:0 0 auto;
+    }
+    .ss-level h3{font-size:17px;font-weight:800;margin:0;color:var(--ink);}
+    .ss-level p{font-size:14.3px;line-height:1.7;color:var(--muted);margin:0 0 16px;}
+    .ss-level-tip{
+      display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:600;
+      padding:11px 13px;border-radius:11px;margin-bottom:16px;line-height:1.5;
+    }
+    .ss-level-tip .t-ico{flex:0 0 auto;font-size:14px;line-height:1.4;}
+    .ss-meter{height:8px;border-radius:999px;background:#eef0f7;overflow:hidden;}
+    .ss-meter i{display:block;height:100%;border-radius:999px;}
+
+    .ss-level.low .ss-level-badge{background:rgba(52,211,153,.15);color:#0f9b6c;}
+    .ss-level.low .ss-level-tip{background:rgba(52,211,153,.1);color:#0b6b4a;}
+    .ss-level.low .ss-meter i{width:28%;background:linear-gradient(90deg,#34d399,#12b981);}
+    .ss-level.mid .ss-level-badge{background:rgba(255,176,32,.16);color:#b57500;}
+    .ss-level.mid .ss-level-tip{background:rgba(255,176,32,.12);color:#8a5b00;}
+    .ss-level.mid .ss-meter i{width:62%;background:linear-gradient(90deg,#ffb020,#ff8a3d);}
+    .ss-level.high .ss-level-badge{background:rgba(255,92,122,.14);color:#d92b4e;}
+    .ss-level.high .ss-level-tip{background:rgba(255,92,122,.1);color:#a11a36;}
+    .ss-level.high .ss-meter i{width:96%;background:linear-gradient(90deg,#ff5c7a,#e11d48);}
+
+    /* ---------- Mentor testimonials ---------- */
+    .ss-mentors{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+    .ss-mentor{
+      position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+      padding:28px 24px;box-shadow:var(--shadow-sm);transition:.3s;
+    }
+    .ss-mentor:hover{transform:translateY(-6px);box-shadow:var(--shadow-md);}
+    .ss-quote-mark{
+      position:absolute;top:16px;right:22px;font-size:46px;line-height:1;
+      color:rgba(124,92,255,.14);font-weight:800;font-family:Georgia,serif;
+    }
+    .ss-avatar{
+      width:58px;height:58px;border-radius:50%;margin-bottom:16px;display:grid;place-items:center;
+      font-size:19px;font-weight:800;color:#fff;letter-spacing:.5px;
+      background:linear-gradient(140deg,var(--violet),var(--cyan));
+      box-shadow:0 14px 28px -14px rgba(124,92,255,.85);
+    }
+    .ss-mentor h3{font-size:16.5px;font-weight:700;margin:0 0 4px;color:var(--ink);}
+    .ss-mentor .role{
+      display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+      color:var(--violet);background:rgba(124,92,255,.1);padding:5px 12px;border-radius:999px;margin-bottom:14px;
+    }
+    .ss-mentor p{font-size:14.2px;line-height:1.72;color:var(--muted);margin:0;}
+    .ss-stars-row{color:#ffb020;font-size:14px;letter-spacing:2px;margin-top:14px;}
+
+    /* ---------- CTA band ---------- */
+    .ss-cta{
+      position:relative;overflow:hidden;color:#fff;border-radius:28px;
+      padding:64px 48px;text-align:center;
+      background:
+        radial-gradient(600px 300px at 15% 0%, rgba(34,211,238,.35), transparent 60%),
+        radial-gradient(600px 320px at 88% 110%, rgba(255,92,122,.3), transparent 60%),
+        linear-gradient(140deg,#0a0f2c,#221a53 60%,#2d1b52);
+      box-shadow:var(--shadow-lg);
+    }
+    .ss-cta h2{
+      font-size:clamp(1.6rem,3vw,2.35rem);font-weight:800;letter-spacing:-1px;margin:0 0 14px;
+    }
+    .ss-cta p{
+      font-size:16px;color:rgba(255,255,255,.74);max-width:620px;margin:0 auto 30px;line-height:1.75;
+    }
+    .ss-cta-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+
+    /* ---------- Footer ---------- */
+    .ss-footer{background:#080d24;color:rgba(255,255,255,.62);padding:72px 0 0;margin-top:96px;}
+    .ss-footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.1fr;gap:40px;padding-bottom:52px;}
+    .ss-footer h4{
+      color:#fff;font-size:13px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 20px;
+    }
+    .ss-footer p{font-size:14.3px;line-height:1.8;margin:0;}
+    .ss-footer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
+    .ss-footer ul a{
+      color:rgba(255,255,255,.62) !important;text-decoration:none !important;font-size:14.3px;
+      transition:.2s;display:inline-block;
+    }
+    .ss-footer ul a:hover{color:#fff !important;transform:translateX(3px);}
+    .ss-social{display:flex;gap:10px;margin-top:20px;}
+    .ss-social a{
+      width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+      background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+      color:#fff !important;text-decoration:none !important;font-size:15px;transition:.25s;
+    }
+    .ss-social a:hover{background:linear-gradient(140deg,var(--violet),var(--cyan));transform:translateY(-3px);border-color:transparent;}
+    .ss-footer-bottom{
+      border-top:1px solid rgba(255,255,255,.08);
+      padding:24px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+      font-size:13.5px;
+    }
+    .ss-footer-bottom a{color:var(--cyan) !important;text-decoration:none !important;}
+
+    /* ---------- Dynamic Django block area ---------- */
+    .ss-app{padding:56px 0;}
+
+    /* ---------- Reveal animation ---------- */
+    .ss-reveal-on .ss-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1);}
+    .ss-reveal-on .ss-reveal.is-in{opacity:1;transform:none;}
+
+    /* ---------- Messages ---------- */
+    .ss-alerts{
+      position:fixed;top:86px;left:50%;transform:translateX(-50%);
+      z-index:9999;width:calc(100% - 40px);max-width:620px;
+    }
+    .ss-alert{
+      display:flex;align-items:center;justify-content:space-between;gap:14px;
+      padding:14px 18px;border-radius:14px;margin-bottom:10px;font-size:14.5px;font-weight:600;
+      box-shadow:0 18px 40px -18px rgba(16,23,54,.5);
+      animation:ssDrop .35s ease;
+    }
+    @keyframes ssDrop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+    .ss-alert.success{background:#e9fbf3;color:#0b6b4a;border:1px solid #b7edd6;}
+    .ss-alert.error{background:#fdecef;color:#a11a36;border:1px solid #f8c6d0;}
+    .ss-alert.warning{background:#fff6e5;color:#8a5b00;border:1px solid #ffe0a8;}
+    .ss-alert.info{background:#eef1ff;color:#2b3a8f;border:1px solid #cfd6ff;}
+    .ss-alert button{
+      background:transparent;border:none;font-size:20px;line-height:1;cursor:pointer;
+      color:inherit;opacity:.6;padding:0 4px;transition:.2s;
+    }
+    .ss-alert button:hover{opacity:1;transform:scale(1.15);}
+
+    /* ---------- Responsive ---------- */
+    @media (max-width:1024px){
+      .ss-hero-grid{grid-template-columns:1fr;gap:52px;}
+      .ss-hero{padding:150px 0 96px;}
+      .ss-hero-visual{max-width:540px;margin:0 auto;width:100%;}
+      .ss-grid-3,.ss-mentors,.ss-levels{grid-template-columns:repeat(2,1fr);}
+      .ss-steps{grid-template-columns:repeat(2,1fr);}
+      .ss-footer-grid{grid-template-columns:1fr 1fr;gap:36px;}
+    }
+    @media (max-width:820px){
+      .ss-menu{
+        position:fixed;top:0;right:0;height:100vh;width:min(300px,84vw);
+        flex-direction:column;align-items:stretch;gap:6px;
+        padding:88px 20px 30px;
+        background:rgba(8,13,36,.98);backdrop-filter:blur(16px);
+        transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.7,.2,1);
+        box-shadow:-30px 0 60px -30px rgba(0,0,0,.9);z-index:1001;
+      }
+      .ss-menu.is-open{transform:none;}
+      .ss-menu a{padding:14px 16px;font-size:15.5px;border-radius:12px;}
+      .ss-burger{display:grid;place-items:center;z-index:1002;}
+      .ss-nav-cta{display:none;}
+      .ss-stats-inner{grid-template-columns:repeat(2,1fr);}
+      .ss-stat{border-bottom:1px solid var(--line);}
+      .ss-stat:nth-child(2n){border-right:none;}
+      .ss-stat:nth-last-child(-n+2){border-bottom:none;}
+    }
+    @media (max-width:640px){
+      .ss-hero{padding:128px 0 78px;}
+      .ss-hero h1{letter-spacing:-1px;}
+      .ss-section{padding:70px 0;}
+      .ss-grid-3,.ss-mentors,.ss-levels,.ss-steps{grid-template-columns:1fr;}
+      .ss-floating{left:auto;right:8px;bottom:-18px;}
+      .ss-cta{padding:46px 24px;border-radius:22px;}
+      .ss-footer-grid{grid-template-columns:1fr;}
+      .ss-footer-bottom{justify-content:center;text-align:center;}
+      .ss-hero-actions .ss-btn{flex:1 1 100%;}
+      .ss-console-foot{grid-template-columns:1fr;}
+    }
+  </style>
 </head>
+
 <body>
-<a href="/myapp/login1">login</a>
-<a href="/myapp/logout1">logout</a>
+
+<!-- ================= DJANGO MESSAGES ================= -->
+{% if messages %}
+  <div class="ss-alerts">
+    {% for i in messages %}
+      <div class="ss-alert {% if i.tags == 'error' %}error{% elif i.tags == 'success' %}success{% elif i.tags == 'warning' %}warning{% else %}info{% endif %}">
+        <span style="flex:1;">{{ i }}</span>
+        <button type="button"
+                onclick="var el=this.parentElement; el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(function(){el.remove();}, 300);"
+                aria-label="Close">&times;</button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<!-- ================= NAVBAR ================= -->
+<header class="ss-nav" id="ssNav">
+  <div class="ss-container ss-nav-inner">
+    <a href="/myapp/" class="ss-logo">
+      <span class="ss-logo-mark">🌙</span>
+      <span>
+        SleepSense<span>.</span>
+        <small>Mentor Portal</small>
+      </span>
+    </a>
+
+    <nav>
+      <ul class="ss-menu" id="ssMenu">
+        <li><a href="/myapp/">Home</a></li>
+
+        <li><a href="/myapp/login1#a">Login</a></li>
+      </ul>
+    </nav>
+
+
+    <button class="ss-burger" id="ssBurger" aria-label="Open menu">☰</button>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="ss-hero">
+  <span class="ss-hero-glow g1"></span>
+  <span class="ss-hero-glow g2"></span>
+
+  <div class="ss-container ss-hero-grid">
+    <div class="ss-hero-copy ss-reveal">
+      <span class="ss-pill"><span class="ss-dot"></span> Verified mentor console · Sleep &amp; fatigue monitoring</span>
+      <h1>Mentor better sleep.<br><span class="ss-grad">Change lives.</span></h1>
+      <p class="ss-lead">
+        SleepSense gives verified mentors one clean console to view users, monitor their
+        sleep records, review ML-predicted fatigue reports and send personalised
+        suggestions — without spreadsheets or guesswork.
+      </p>
+
+      <div class="ss-hero-actions">
+        <a href="/myapp/mentors_register#a" class="ss-btn ss-btn-primary">Apply as a mentor →</a>
+        <a href="/myapp/login1#a" class="ss-btn ss-btn-ghost">Mentor sign in</a>
+      </div>
+
+      <ul class="ss-hero-points">
+        <li>Admin-verified access</li>
+        <li>Sleep + fatigue reports together</li>
+        <li>Send suggestions in seconds</li>
+      </ul>
+    </div>
+
+    <div class="ss-hero-visual ss-reveal">
+      <div class="ss-glass">
+        <div class="ss-glass-head">
+          <div>
+            <span class="ss-glass-label">Mentor console</span>
+            <h3>Users needing attention</h3>
+          </div>
+          <span class="ss-chip ss-chip-high">5 high risk</span>
+        </div>
+
+        <div class="ss-user-list">
+          <div class="ss-user-row">
+            <span class="ss-user-av">AS</span>
+            <div class="ss-user-info">
+              <b>Ananya Sharma</b>
+              <small>5h 10m sleep · late bedtime</small>
+            </div>
+            <span class="ss-chip ss-chip-high">High</span>
+          </div>
+
+          <div class="ss-user-row">
+            <span class="ss-user-av">RK</span>
+            <div class="ss-user-info">
+              <b>Rohan Kumar</b>
+              <small>6h 40m sleep · screen 2h 10m</small>
+            </div>
+            <span class="ss-chip ss-chip-mid">Medium</span>
+          </div>
+
+          <div class="ss-user-row">
+            <span class="ss-user-av">MP</span>
+            <div class="ss-user-info">
+              <b>Meera Pillai</b>
+              <small>8h 05m sleep · consistent</small>
+            </div>
+            <span class="ss-chip ss-chip-low">Low</span>
+          </div>
+
+          <div class="ss-user-row">
+            <span class="ss-user-av">VJ</span>
+            <div class="ss-user-info">
+              <b>Vikram Joshi</b>
+              <small>5h 55m sleep · irregular</small>
+            </div>
+            <span class="ss-chip ss-chip-high">High</span>
+          </div>
+        </div>
+
+        <div class="ss-console-foot">
+          <div class="ss-mini-row"><span>Avg sleep</span><strong>6h 42m</strong></div>
+          <div class="ss-mini-row"><span>Suggestions sent</span><strong>12 this week</strong></div>
+        </div>
+      </div>
+
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= STATS ================= -->
+<div class="ss-stats">
+  <div class="ss-container">
+    <div class="ss-stats-inner ss-reveal">
+      <div class="ss-stat"><b>Admin</b><span>Verified mentor access</span></div>
+      <div class="ss-stat"><b>3 Levels</b><span>Low · Medium · High fatigue</span></div>
+      <div class="ss-stat"><b>6+ Signals</b><span>Sleep + lifestyle data per user</span></div>
+      <div class="ss-stat"><b>24 / 7</b><span>Mentor console access</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FEATURES / MENTOR TOOLS ================= -->
+<section class="ss-section" id="features">
+  <div class="ss-container">
+    <div class="ss-head ss-reveal">
+      <span class="ss-eyebrow">Your mentor toolkit</span>
+      <h2>Everything a mentor needs, in one console</h2>
+      <p>No more asking users to send screenshots or repeat themselves. See their sleep
+         records, fatigue reports and history together — then send the right suggestion.</p>
+    </div>
+
+    <div class="ss-grid-3">
+      <div class="ss-feature ss-reveal">
+        <div class="ss-icon">👥</div>
+        <h3>View Users</h3>
+        <p>Access the list of registered users, their profiles and their latest sleep
+           activity — the moment you log in.</p>
+      </div>
+
+      <div class="ss-feature ss-reveal">
+        <div class="ss-icon">🛏️</div>
+        <h3>Monitor Sleep Records</h3>
+        <p>Review bedtime, wake-up time, sleep duration and daily activity for every user,
+           day by day and week by week.</p>
+      </div>
+
+      <div class="ss-feature ss-reveal">
+        <div class="ss-icon">📊</div>
+        <h3>Review Fatigue Reports</h3>
+        <p>See the ML-predicted fatigue risk level for each user and instantly spot who
+           needs support this week.</p>
+      </div>
+
+      <div class="ss-feature ss-reveal">
+        <div class="ss-icon">💬</div>
+        <h3>Send Suggestions</h3>
+        <p>Deliver personalised, practical advice — from bedtime fixes to screen-time
+           reduction — straight to the user's dashboard.</p>
+      </div>
+
+      <div class="ss-feature ss-reveal">
+        <div class="ss-icon">📈</div>
+        <h3>Track Progress</h3>
+        <p>Follow each user's sleep trend over time and see whether your suggestions are
+           actually improving their fatigue levels.</p>
+      </div>
+
+      <div class="ss-feature ss-reveal">
+        <div class="ss-icon">🔐</div>
+        <h3>Secure Account Management</h3>
+        <p>Register, log in, change your password or recover a forgotten one — with
+           admin verification keeping user data safe.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section class="ss-section alt" id="how">
+  <div class="ss-container">
+    <div class="ss-head ss-reveal">
+      <span class="ss-eyebrow">How it works</span>
+      <h2>From application to first suggestion</h2>
+      <p>A clear four-step path — your access is verified before any user data is shown.</p>
+    </div>
+
+    <div class="ss-steps">
+      <div class="ss-step ss-reveal">
+        <div class="ss-step-num"></div>
+        <h3>Register as a mentor</h3>
+        <p>Create your mentor account with your details and areas of expertise.</p>
+      </div>
+      <div class="ss-step ss-reveal">
+        <div class="ss-step-num"></div>
+        <h3>Get verified by admin</h3>
+        <p>The admin team reviews and verifies your account before granting access.</p>
+      </div>
+      <div class="ss-step ss-reveal">
+        <div class="ss-step-num"></div>
+        <h3>Review user data</h3>
+        <p>Open a user's sleep records and fatigue report to understand their pattern.</p>
+      </div>
+      <div class="ss-step ss-reveal">
+        <div class="ss-step-num"></div>
+        <h3>Send a suggestion</h3>
+        <p>Deliver targeted advice and track whether their fatigue risk improves.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FATIGUE REPORTS ================= -->
+<section class="ss-section" id="risk">
+  <div class="ss-container">
+    <div class="ss-head ss-reveal">
+      <span class="ss-eyebrow">Fatigue reports</span>
+      <h2>Spot high-risk users instantly</h2>
+      <p>Every user is automatically triaged into three clear risk levels — so you spend
+         your time where it matters most.</p>
+    </div>
+
+    <div class="ss-levels">
+      <div class="ss-level low ss-reveal">
+        <div class="ss-level-top">
+          <span class="ss-level-badge">✅</span>
+          <h3>Low Risk</h3>
+        </div>
+        <p>Sleep duration and schedule are consistent. The user is well rested and
+           performing normally.</p>
+        <div class="ss-level-tip">
+          <span class="t-ico">💡</span>
+          <span>Good moment to send positive reinforcement and a habit-maintenance tip.</span>
+        </div>
+        <div class="ss-meter"><i></i></div>
+      </div>
+
+      <div class="ss-level mid ss-reveal">
+        <div class="ss-level-top">
+          <span class="ss-level-badge">⚠️</span>
+          <h3>Medium Risk</h3>
+        </div>
+        <p>Mild irregularity detected — later bedtimes or reduced sleep on a few nights.</p>
+        <div class="ss-level-tip">
+          <span class="t-ico">⏰</span>
+          <span>Send a gentle bedtime reminder or a screen-time review suggestion.</span>
+        </div>
+        <div class="ss-meter"><i></i></div>
+      </div>
+
+      <div class="ss-level high ss-reveal">
+        <div class="ss-level-top">
+          <span class="ss-level-badge">🚨</span>
+          <h3>High Risk</h3>
+        </div>
+        <p>Clear sleep debt or an irregular pattern. High chance of daytime fatigue and
+           poor focus.</p>
+        <div class="ss-level-tip">
+          <span class="t-ico">🩺</span>
+          <span>Review their full week and send a recovery plan with priority actions.</span>
+        </div>
+        <div class="ss-meter"><i></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHY MENTOR (TESTIMONIALS) ================= -->
+<section class="ss-section alt" id="why">
+  <div class="ss-container">
+    <div class="ss-head ss-reveal">
+      <span class="ss-eyebrow">Why mentors choose SleepSense</span>
+      <h2>Real feedback from our mentor network</h2>
+      <p>Verified mentors use SleepSense every week to guide users towards healthier,
+         more consistent sleep.</p>
+    </div>
+
+    <div class="ss-mentors">
+      <div class="ss-mentor ss-reveal">
+        <span class="ss-quote-mark">&rdquo;</span>
+        <div class="ss-avatar">KR</div>
+        <h3>Dr. Kavita Rao</h3>
+        <span class="role">Sleep Wellness Mentor</span>
+        <p>"The console shows a user's sleep history and fatigue trend side by side.
+           I can spot a bad week in seconds and send a suggestion before it turns into
+           a real problem."</p>
+        <div class="ss-stars-row">★★★★★</div>
+      </div>
+
+      <div class="ss-mentor ss-reveal">
+        <span class="ss-quote-mark">&rdquo;</span>
+        <div class="ss-avatar">AV</div>
+        <h3>Arjun Verma</h3>
+        <span class="role">Lifestyle &amp; Recovery Mentor</span>
+        <p>"I used to juggle spreadsheets and WhatsApp messages. Now every user, every
+           sleep record and every suggestion I've sent lives in one clean dashboard."</p>
+        <div class="ss-stars-row">★★★★★</div>
+      </div>
+
+      <div class="ss-mentor ss-reveal">
+        <span class="ss-quote-mark">&rdquo;</span>
+        <div class="ss-avatar">PM</div>
+        <h3>Priya Menon</h3>
+        <span class="role">Fatigue Risk Specialist</span>
+        <p>"The ML risk levels do the triage for me. I focus my time on the high-risk
+           users who genuinely need guidance, instead of guessing who is struggling."</p>
+        <div class="ss-stars-row">★★★★★</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DYNAMIC DJANGO CONTENT (register / login / forms) ================= -->
+<section class="ss-app" id="a">
+  <div class="ss-container">
+    {% block body %}{% endblock %}
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="ss-section" style="padding-top:0;">
+  <div class="ss-container">
+    <div class="ss-cta ss-reveal">
+      <h2>Ready to mentor better sleep?</h2>
+      <p>Apply as a SleepSense mentor, get verified by the admin team and start guiding
+         users towards healthier sleep — one suggestion at a time.</p>
+      <div class="ss-cta-actions">
+        <a href="/myapp/mentors_register#a" class="ss-btn ss-btn-dark">Apply as a mentor</a>
+        <a href="/myapp/login1#a" class="ss-btn ss-btn-ghost">I already have an account</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="ss-footer">
+  <div class="ss-container">
+    <div class="ss-footer-grid">
+      <div>
+        <a href="/myapp/" class="ss-logo" style="margin-bottom:18px;">
+          <span class="ss-logo-mark">🌙</span>
+          <span>
+            SleepSense<span>.</span>
+            <small>Mentor Portal</small>
+          </span>
+        </a>
+        <p>The SleepSense mentor portal gives verified mentors a single place to view users,
+           monitor sleep records, review AI-predicted fatigue reports and send personalised
+           suggestions — keeping every user's data secure and every mentor's guidance clear.</p>
+
+        <div class="ss-social">
+          <a href="#" aria-label="Facebook">f</a>
+          <a href="#" aria-label="Twitter">t</a>
+          <a href="#" aria-label="Instagram">i</a>
+          <a href="#" aria-label="LinkedIn">in</a>
+        </div>
+      </div>
+
+      <div>
+        <h4>Portal</h4>
+        <ul>
+          <li><a href="/myapp/">Home</a></li>
+          <li><a href="#features">Mentor tools</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#risk">Fatigue reports</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>For mentors</h4>
+        <ul>
+          <li><a href="/myapp/mentors_register#a">Register as mentor</a></li>
+          <li><a href="/myapp/login1#a">Mentor login</a></li>
+          <li><a href="#why">Why mentor</a></li>
+          <li><a href="#a">Mentor dashboard</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#">mentors@sleepsense.app</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms &amp; Conditions</a></li>
+          <li><a href="#">Help Centre</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ss-footer-bottom">
+      <span>© <script>document.write(new Date().getFullYear());</script> SleepSense. All rights reserved.</span>
+      <span>Verified mentor network · Powered by <a href="#">Machine Learning</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= SCRIPTS ================= -->
+<script src="/static/js/jquery-3.3.1.min.js"></script>
+<script src="/static/js/jquery-migrate-3.0.1.min.js"></script>
+<script src="/static/js/jquery-ui.js"></script>
+<script src="/static/js/popper.min.js"></script>
+<script src="/static/js/bootstrap.min.js"></script>
+<script src="/static/js/owl.carousel.min.js"></script>
+<script src="/static/js/mediaelement-and-player.min.js"></script>
+<script src="/static/js/jquery.stellar.min.js"></script>
+<script src="/static/js/jquery.countdown.min.js"></script>
+<script src="/static/js/jquery.magnific-popup.min.js"></script>
+<script src="/static/js/bootstrap-datepicker.min.js"></script>
+<script src="/static/js/aos.js"></script>
+<script src="/static/js/main.js"></script>
+
+<script>
+  /* ---------- Sticky navbar ---------- */
+  (function () {
+    var nav = document.getElementById('ssNav');
+    function onScroll() {
+      if (window.scrollY > 30) nav.classList.add('is-stuck');
+      else nav.classList.remove('is-stuck');
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+
+  /* ---------- Mobile menu ---------- */
+  (function () {
+    var burger = document.getElementById('ssBurger');
+    var menu = document.getElementById('ssMenu');
+    if (!burger || !menu) return;
+
+    burger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      menu.classList.toggle('is-open');
+      burger.innerHTML = menu.classList.contains('is-open') ? '✕' : '☰';
+    });
+
+    menu.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        menu.classList.remove('is-open');
+        burger.innerHTML = '☰';
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!menu.contains(e.target) && !burger.contains(e.target)) {
+        menu.classList.remove('is-open');
+        burger.innerHTML = '☰';
+      }
+    });
+  })();
+
+  /* ---------- Scroll reveal ---------- */
+  (function () {
+    var items = document.querySelectorAll('.ss-reveal');
+    if (!items.length) return;
+
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('is-in'); });
+      return;
+    }
+
+    document.documentElement.classList.add('ss-reveal-on');
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var el = entry.target;
+          var delay = (Array.prototype.indexOf.call(items, el) % 3) * 90;
+          setTimeout(function () { el.classList.add('is-in'); }, delay);
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    items.forEach(function (el) { io.observe(el); });
+  })();
+
+  /* ---------- Auto-hide Django messages after 6s ---------- */
+  (function () {
+    document.querySelectorAll('.ss-alert').forEach(function (el) {
+      setTimeout(function () {
+        el.style.transition = 'opacity .4s, transform .4s';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-10px)';
+        setTimeout(function () { el.remove(); }, 420);
+      }, 6000);
+    });
+  })();
+</script>
+
 </body>
 </html>

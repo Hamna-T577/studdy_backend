@@ -22,6 +22,18 @@ urlpatterns=[
     path('forgotpswdpswedbuttonclick',views.forgotpswdpswedbuttonclick),
     path('forgotemail', views.forgotemail),
     path('forgotpass', views.forgotpass),
+    path('user_register',views.user_register),
+    path('user_login',views.user_login),
+    path('view_profile',views.view_profile),
+    path('edit_profile',views.edit_profile),
+    path('view_users',views.view_users),
+    path('add_subject_post',views.add_subject_post),
+    path('add_subject',views.add_subject),
+    path('view_subject',views.view_subject),
+    path('edit_subject_post',views.edit_subject_post),
+    path('edit_subject/<id>',views.edit_subject),
+    path('view_feedback',views.view_feedback),
+
 
 
 
