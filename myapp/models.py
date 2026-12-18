@@ -26,14 +26,7 @@ class Songs(models.Model):
     artist=models.CharField(max_length=100)
     album=models.CharField(max_length=100)
     release_date=models.CharField(max_length=100)
-    audio_form_at=models.CharField(max_length=100)
     name=models.CharField(max_length=100)
-
-
-
-
-
-
 
 
 

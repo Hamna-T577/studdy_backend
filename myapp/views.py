@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from django.contrib import messages
 from django.contrib.auth import authenticate, logout, login
 from django.contrib.auth.decorators import login_required
@@ -428,10 +430,14 @@ def add_subject(request):
 @never_cache
 def add_subject_post(request):
     name=request.POST['name']
-    syllabus=request.POST['syllabus']
-    obj=Subject()
-    obj.subject_name=name
-    obj.syllabus=syllabus
+    artist=request.POST['artist']
+    album=request.POST['album']
+    date=request.POST['date']
+    obj=Songs()
+    obj.name=name
+    obj.artist=artist
+    obj.album=album
+    obj.release_date=date
     obj.save()
     messages.success(request,'Successfully Added')
     return redirect('/myapp/view_subject#a')
@@ -441,14 +447,14 @@ def add_subject_post(request):
 @login_required(login_url='/myapp/login1')
 @never_cache
 def view_subject(request):
-    data=Subject.objects.all()
+    data=Songs.objects.all()
     return render(request,'admin/manage_subject.html',{'data':data})
 
 
 @login_required(login_url='/myapp/login1')
 @never_cache
 def edit_subject(request,id):
-    data=Subject.objects.get(id=id)
+    data=Songs.objects.get(id=id)
     return render(request,'admin/edit_subject.html',{'data':data})
 
 
@@ -457,8 +463,10 @@ def edit_subject(request,id):
 @never_cache
 def edit_subject_post(request):
     name=request.POST['name']
-    syllabus=request.POST['syallabus']
-    Subject.objects.filter(id=id),update(subject_name=name,syllabus=syllabus)
+    artist = request.POST['artist']
+    album = request.POST['album']
+    date=request.POST['date']
+    Songs.objects.filter(id=id).update(name=name,artist=artist,album=album,release_date=date)
     return redirect('/myapp/view_subject#a')
 
 
@@ -472,6 +480,70 @@ def view_feedback(request):
 
 
 
+def add_feedback(request):
+    uid=request.POST['uid']
+    feedback=request.POST['feedback']
+    obj=Feedback()
+    obj.STUDENT_id=uid
+    obj.feedback=feedback
+    obj.date=datetime.today()
+    obj.save()
+    return JsonResponse({"status":'ok'})
+
+
+
+
+
+
+
+
+
+
+
 @login_required(login_url='/myapp/login1')
 @never_cache
-def add_feedback(request):
+def add_tips(request):
+    return render(request,'admin/add_tips.html')
+
+
+
+@login_required(login_url='/myapp/login1')
+@never_cache
+def add_tips_post(request):
+    title=request.POST['title']
+    description=request.POST['description']
+
+    obj=Tips()
+    obj.title=title
+    obj.description=description
+
+    obj.save()
+    messages.success(request,'Successfully Added')
+    return redirect('/myapp/view_tips#a')
+
+
+
+@login_required(login_url='/myapp/login1')
+@never_cache
+def view_tips(request):
+    data=Tips.objects.all()
+    return render(request,'admin/manage_tips.html',{'data':data})
+
+
+@login_required(login_url='/myapp/login1')
+@never_cache
+def edit_tips(request,id):
+    data=Songs.objects.get(id=id)
+    return render(request,'admin/edit_tips.html',{'data':data})
+
+
+
+@login_required(login_url='/myapp/login1')
+@never_cache
+def edit_tips_post(request):
+    title = request.POST['title']
+    description = request.POST['description']
+
+    Tips.objects.filter(id=id).update(title=title,description=description)
+    return redirect('/myapp/view_tips#a')
+

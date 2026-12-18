@@ -1,0 +1,858 @@
+{##}
+{#{% extends 'admin/admin_home.html' %}#}
+{##}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Add Products</title>#}
+{#</head>#}
+{#{% block body %}#}
+{##}
+{#<body>#}
+{##}
+{#<div class="row justify-content-center">#}
+{#    <div class="col-md-9 col-lg-8">#}
+{##}
+{#        <div class="site-section-title text-center mb-4">#}
+{#            <h2>Add Products</h2>#}
+{#        </div>#}
+{##}
+{#        <form action="/myapp/product_entering_post" method="post"#}
+{#              enctype="multipart/form-data"#}
+{#              class="bg-white p-4 shadow-sm rounded-0">#}
+{##}
+{#            {% csrf_token %}#}
+{##}
+{##}
+{##}
+{# <div class="form-group row mb-3">#}
+{#                <label for="name" class="col-sm-4 col-form-label text-black font-weight-bold"> Name</label>#}
+{#                <div class="col-sm-8">#}
+{#                    <div class="input-group">#}
+{#                        <input type="text" class="form-control rounded-0"#}
+{#                               name="name" id="name"#}
+{#                               pattern="^[a-zA-Z\s]{3,50}$" required#}
+{#                               placeholder="Enter Category Name"#}
+{#                               oninvalid="this.setCustomValidity('Please enter a valid name (3-50 letters only)')"#}
+{#                               oninput="this.setCustomValidity('')">#}
+{#                        <div class="input-group-append">#}
+{#                            <span class="input-group-text rounded-0 bg-white text-muted">#}
+{#                                <i class="bi bi-person"></i>#}
+{#                            </span>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{##}
+{##}
+{##}
+{##}
+{#                        <!-- Category Dropdown -->#}
+{#            <div class="form-group row mb-3">#}
+{#                <label for="category" class="col-sm-4 col-form-label text-black font-weight-bold">Category</label>#}
+{#                <div class="col-sm-8">#}
+{#                    <div class="input-group">#}
+{#                        <select class="form-control rounded-0" name="category" id="category" required#}
+{#                                oninvalid="this.setCustomValidity('Please select a category')"#}
+{#                                oninput="this.setCustomValidity('')">#}
+{#                            <option value="" disabled selected>Select a Category</option>#}
+{#                            {% for cat in categories %}#}
+{#                                <option value="{{ cat.id }}">{{ cat.name }}</option>#}
+{#                            {% endfor %}#}
+{#                        </select>#}
+{#                        <div class="input-group-append">#}
+{#                            <span class="input-group-text rounded-0 bg-white text-muted">#}
+{#                                <i class="bi bi-list-ul"></i>#}
+{#                            </span>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#           <div class="form-group row mb-3">#}
+{#    <label for="to_time" class="col-sm-4 col-form-label text-black font-weight-bold">Description</label>#}
+{#    <div class="col-sm-8">#}
+{#        <input type="time" class="form-control d-block rounded-0"#}
+{#               name="to_time" id="to_time" required#}
+{#               oninvalid="this.setCustomValidity('Please select a valid to time')"#}
+{#               oninput="this.setCustomValidity(this.value <= document.getElementById('from_time').value ? 'To time must be later than from time' : '')">#}
+{#    </div>#}
+{#</div>#}
+{##}
+{##}
+{#             <div class="mb-3">#}
+{#                <label for="suggestion" class="form-label">#}
+{##}
+{#                    Description#}
+{#                </label>#}
+{##}
+{#                <textarea#}
+{#                    id="Description"#}
+{#                    name="Description"#}
+{#                    class="form-control"#}
+{#                    rows="4"#}
+{#                    maxlength="100"#}
+{#                    required></textarea>#}
+{##}
+{#                <small class="text-muted">#}
+{#                    Maximum 100 characters.#}
+{#                </small>#}
+{#            </div>#}
+{##}
+{##}
+{#            <div class="form-group row mb-3">#}
+{#                <label for="proof" class="col-sm-4 col-form-label text-black font-weight-bold">Upload Photo</label>#}
+{#                <div class="col-sm-8">#}
+{#                    <div class="input-group">#}
+{#                        <input type="file" class="form-control rounded-0"#}
+{#                               id="proof" name="proof"#}
+{#                               accept=".pdf,.doc,.docx" required#}
+{#                               oninvalid="this.setCustomValidity('Please upload a document (PDF or Word)')"#}
+{#                               oninput="this.setCustomValidity('')">#}
+{#                        <div class="input-group-append">#}
+{#                            <span class="input-group-text rounded-0 bg-white text-muted">#}
+{#                                <i class="bi bi-file-earmark-arrow-up"></i>#}
+{#                            </span>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{##}
+{#            <div class="form-group row mb-4">#}
+{#                <label for="amount" class="col-sm-4 col-form-label text-black font-weight-bold">Amount</label>#}
+{#                <div class="col-sm-8">#}
+{#                    <input type="number" class="form-control d-block rounded-0"#}
+{#                           name="amount" id="amount"#}
+{#                           min="100" max="100000"#}
+{#                           placeholder="Enter amount" required#}
+{#                           oninvalid="this.setCustomValidity('Please enter a valid amount more than 100')"#}
+{#                           oninput="this.setCustomValidity('')">#}
+{#                </div>#}
+{#            </div>#}
+{##}
+{#        <div class="form-group row mb-4">#}
+{#                <label for="quantity" class="col-sm-4 col-form-label text-black font-weight-bold">Quantity</label>#}
+{#                <div class="col-sm-8">#}
+{#                    <input type="number" class="form-control d-block rounded-0"#}
+{#                           name="quantity" id="quantity"#}
+{#                           min="100" max="100000"#}
+{#                           placeholder="Enter amount" required#}
+{#                           oninvalid="this.setCustomValidity('Please enter a valid amount')"#}
+{#                           oninput="this.setCustomValidity('')">#}
+{#                </div>#}
+{#            </div>#}
+{#        <input type="hidden" name="status" value="Available">#}
+{##}
+{#            <!-- Availability -->#}
+{#<div class="form-group row mb-3">#}
+{#    <label class="col-sm-4 col-form-label text-black font-weight-bold">#}
+{#        Availability#}
+{#    </label>#}
+{##}
+{#    <div class="col-sm-8 d-flex align-items-center">#}
+{##}
+{#        <div class="form-check mr-4">#}
+{#            <input class="form-check-input"#}
+{#                   type="radio"#}
+{#                   name="status"#}
+{#                   id="available"#}
+{#                   value="Available"#}
+{#                   required>#}
+{##}
+{#            <label class="form-check-label" for="available">#}
+{#                Available#}
+{#            </label>#}
+{#        </div>#}
+{##}
+{#        <div class="form-check">#}
+{#            <input class="form-check-input"#}
+{#                   type="radio"#}
+{#                   name="status"#}
+{#                   id="unavailable"#}
+{#                   value="Unavailable">#}
+{##}
+{#            <label class="form-check-label" for="unavailable">#}
+{#                Unavailable#}
+{#            </label>#}
+{#        </div>#}
+{##}
+{#    </div>#}
+{#</div>#}
+{##}
+{#            <div class="form-group row">#}
+{#                <div class="offset-sm-4 col-sm-8 d-flex justify-content-between align-items-center">#}
+{#                    <button type="submit" class="btn btn-success text-white rounded-0 px-4 py-2">#}
+{#                        Submit#}
+{#                    </button>#}
+{#                    <a href="/myapp/shopkeeper_home"#}
+{#                       class="btn btn-outline-secondary rounded-0 px-4 py-2">#}
+{#                        Cancel#}
+{#                    </a>#}
+{#                </div>#}
+{#            </div>#}
+{#        </form>#}
+{##}
+{#    </div>#}
+{#</div>#}
+{##}
+{#<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC6v5-2uaq_wusHDktM9ILcqIrlPtnZgEk&callback=initialize" async defer></script>#}
+{##}
+{#<script type="text/javascript">#}
+{#    var map, marker;#}
+{##}
+{#    function initialize() {#}
+{#        var myLatlng = new google.maps.LatLng(11.868536, 75.363197);#}
+{#        var myOptions = {#}
+{#            zoom: 7,#}
+{#            center: myLatlng,#}
+{#            mapTypeId: google.maps.MapTypeId.ROADMAP#}
+{#        };#}
+{#        map = new google.maps.Map(document.getElementById("gmap"), myOptions);#}
+{#        marker = new google.maps.Marker({#}
+{#            position: myLatlng,#}
+{#            map: map#}
+{#        });#}
+{##}
+{#        google.maps.event.addListener(map, "click", function (event) {#}
+{#            var clickLat = event.latLng.lat();#}
+{#            var clickLon = event.latLng.lng();#}
+{#            document.getElementById("lt").value = clickLat.toFixed(5);#}
+{#            document.getElementById("lg").value = clickLon.toFixed(5);#}
+{#            marker.setPosition(new google.maps.LatLng(clickLat, clickLon));#}
+{#        });#}
+{##}
+{#        GetMylocation();#}
+{#    }#}
+{##}
+{#    function GetMylocation() {#}
+{#        if (navigator.geolocation) {#}
+{#            navigator.geolocation.getCurrentPosition(showPosition);#}
+{#        } else {#}
+{#            alert("Geolocation is not supported by this browser.");#}
+{#        }#}
+{#    }#}
+{##}
+{#    function showPosition(position) {#}
+{#        var lat = position.coords.latitude;#}
+{#        var lon = position.coords.longitude;#}
+{#        document.getElementById("lt").value = lat.toFixed(5);#}
+{#        document.getElementById("lg").value = lon.toFixed(5);#}
+{##}
+{#        var myLatlng = new google.maps.LatLng(lat, lon);#}
+{#        map.setCenter(myLatlng);#}
+{#        map.setZoom(14);#}
+{#        marker.setPosition(myLatlng);#}
+{#    }#}
+{#</script>#}
+{##}
+{##}
+{##}
+{#  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>#}
+{##}
+{##}
+{##}
+{#<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC6v5-2uaq_wusHDktM9ILcqIrlPtnZgEk&sensor=false"></script>#}
+{#<script type="text/javascript">#}
+{##}
+{##}
+{#var map, marker;#}
+{##}
+{#function initialize() {#}
+{#    var myLatlng = new google.maps.LatLng(11.868536, 75.363197);#}
+{#    var myOptions = {#}
+{#        zoom: 7,#}
+{#        center: myLatlng,#}
+{#        mapTypeId: google.maps.MapTypeId.ROADMAP#}
+{#    }#}
+{#    map = new google.maps.Map(document.getElementById("gmap"), myOptions);#}
+{#    marker = new google.maps.Marker({#}
+{#        position: myLatlng,#}
+{#        map: map#}
+{#    });#}
+{##}
+{#    google.maps.event.addListener(map, "click", function(event) {#}
+{#        var clickLat = event.latLng.lat();#}
+{#        var clickLon = event.latLng.lng();#}
+{#        document.getElementById("lt").value = clickLat.toFixed(5);#}
+{#        document.getElementById("lg").value = clickLon.toFixed(5);#}
+{#        marker.setPosition(new google.maps.LatLng(clickLat, clickLon));#}
+{#    });#}
+{##}
+{#    GetMylocation();#}
+{#}#}
+{##}
+{#function GetMylocation() {#}
+{#    if (navigator.geolocation) {#}
+{#        navigator.geolocation.getCurrentPosition(showPosition);#}
+{#    } else {#}
+{#        alert("Geolocation is not supported by this browser.");#}
+{#    }#}
+{#}#}
+{##}
+{#function showPosition(position) {#}
+{#    var lat = position.coords.latitude;#}
+{#    var lon = position.coords.longitude;#}
+{#    document.getElementById("lt").value = lat;#}
+{#    document.getElementById("lg").value = lon;#}
+{##}
+{#    var myLatlng = new google.maps.LatLng(lat, lon);#}
+{#    map.setCenter(myLatlng);#}
+{#    map.setZoom(14);#}
+{#    marker.setPosition(myLatlng);#}
+{#}#}
+{#</script>#}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{#</body>{% endblock %}#}
+{#</html>#}
+
+
+
+
+{##}
+{#{% extends 'admin/admin_home.html' %}#}
+{#{% load static %}#}
+{#{% block body %}#}
+{##}
+{#<!-- Bootstrap Icons -->#}
+{#<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">#}
+{##}
+{#<style>#}
+{#  :root {#}
+{#    --brand: #2E7D32;#}
+{#    --brand-dark: #1B5E20;#}
+{#    --brand-light: #E8F5E9;#}
+{#  }#}
+{##}
+{#  body { background: #f4f6f5; }#}
+{##}
+{#  .products-wrap {#}
+{#    max-width: 800px;#}
+{#    margin: 40px auto 60px;#}
+{#    padding: 0 16px;#}
+{#  }#}
+{##}
+{#  /* ── HERO HEADER ─────────────────────────────── */#}
+{#  .products-hero {#}
+{#    background: linear-gradient(135deg, var(--brand) 0%, #43A047 100%);#}
+{#    color: #fff;#}
+{#    border-radius: 16px 16px 0 0;#}
+{#    padding: 28px;#}
+{#    display: flex;#}
+{#    align-items: center;#}
+{#    gap: 20px;#}
+{#    box-shadow: 0 8px 24px rgba(46, 125, 50, 0.25);#}
+{#  }#}
+{#  .products-hero .hero-avatar {#}
+{#    width: 64px; height: 64px;#}
+{#    border-radius: 50%;#}
+{#    background: rgba(255, 255, 255, 0.22);#}
+{#    border: 2px solid rgba(255, 255, 255, 0.5);#}
+{#    display: flex; align-items: center; justify-content: center;#}
+{#    font-size: 30px;#}
+{#    flex-shrink: 0;#}
+{#  }#}
+{#  .products-hero h2 {#}
+{#    margin: 0; font-size: 22px; font-weight: 700;#}
+{#  }#}
+{#  .products-hero p {#}
+{#    margin: 4px 0 0; font-size: 13px; opacity: 0.85;#}
+{#  }#}
+{##}
+{#  /* ── CARD BODY ───────────────────────────────── */#}
+{#  .products-card {#}
+{#    background: #fff;#}
+{#    border-radius: 0 0 16px 16px;#}
+{#    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);#}
+{#    padding: 32px 28px;#}
+{#  }#}
+{##}
+{#  /* ── FORM CONTROLS ───────────────────────────── */#}
+{#  .form-label {#}
+{#    font-size: 11.5px;#}
+{#    font-weight: 700;#}
+{#    text-transform: uppercase;#}
+{#    letter-spacing: 0.6px;#}
+{#    color: #6b7280;#}
+{#    margin-bottom: 8px;#}
+{#  }#}
+{##}
+{#  .form-control {#}
+{#    border-radius: 8px;#}
+{#    border: 1.5px solid #e2e6e4;#}
+{#    font-size: 14px;#}
+{#    padding: 10px 14px;#}
+{#    box-shadow: none;#}
+{#    transition: all 0.2s ease;#}
+{#  }#}
+{##}
+{#  .form-control:focus {#}
+{#    border-color: var(--brand);#}
+{#    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.12);#}
+{#  }#}
+{##}
+{#  /* Input Group Fixes */#}
+{#  .input-group-text {#}
+{#    border-radius: 8px 0 0 8px;#}
+{#    border: 1.5px solid #e2e6e4;#}
+{#    border-right: none;#}
+{#    background: #fafbfa;#}
+{#    color: var(--brand);#}
+{#  }#}
+{#  .input-group .form-control {#}
+{#    border-radius: 0 8px 8px 0;#}
+{#  }#}
+{##}
+{#  /* Textarea */#}
+{#  textarea.form-control {#}
+{#    resize: vertical;#}
+{#    min-height: 120px;#}
+{#  }#}
+{##}
+{#  /* File Input Styling */#}
+{#  input[type="file"]::file-selector-button {#}
+{#    background-color: var(--brand-light);#}
+{#    color: var(--brand-dark);#}
+{#    border: none;#}
+{#    border-radius: 4px;#}
+{#    padding: 6px 14px;#}
+{#    margin-right: 12px;#}
+{#    font-weight: 600;#}
+{#    font-size: 13px;#}
+{#    transition: 0.2s;#}
+{#    cursor: pointer;#}
+{#  }#}
+{#  input[type="file"]::file-selector-button:hover {#}
+{#    background-color: var(--brand);#}
+{#    color: #fff;#}
+{#  }#}
+{##}
+{#  /* ── BUTTONS ─────────────────────────────────── */#}
+{#  .btn-brand {#}
+{#    background: var(--brand);#}
+{#    border: none;#}
+{#    color: #fff;#}
+{#    font-weight: 600;#}
+{#    border-radius: 8px;#}
+{#    padding: 10px 24px;#}
+{#    font-size: 14px;#}
+{#    transition: background 0.15s ease;#}
+{#  }#}
+{#  .btn-brand:hover {#}
+{#    background: var(--brand-dark);#}
+{#    color: #fff;#}
+{#  }#}
+{##}
+{#  .btn-outline-brand {#}
+{#    background: #fff;#}
+{#    border: 1.5px solid var(--brand);#}
+{#    color: var(--brand);#}
+{#    font-weight: 600;#}
+{#    border-radius: 8px;#}
+{#    padding: 10px 24px;#}
+{#    font-size: 14px;#}
+{#    transition: all 0.15s ease;#}
+{#  }#}
+{#  .btn-outline-brand:hover {#}
+{#    background: var(--brand-light);#}
+{#    color: var(--brand-dark);#}
+{#  }#}
+{##}
+{#  @media (max-width: 576px) {#}
+{#    .products-hero { padding: 22px 20px; }#}
+{#    .products-card { padding: 24px 20px; }#}
+{#  }#}
+{#</style>#}
+{##}
+{#<div class="products-wrap">#}
+{##}
+{#  <!-- ── HERO ───────────────────────────────── -->#}
+{#  <div class="products-hero">#}
+{#    <div class="hero-avatar">#}
+{#      <i class="bi bi-box-seam"></i>#}
+{#    </div>#}
+{#    <div>#}
+{#      <h2>Add Product</h2>#}
+{#      <p>Create a new product for your inventory</p>#}
+{#    </div>#}
+{#  </div>#}
+{##}
+{#  <!-- ── CARD ───────────────────────────────── -->#}
+{#  <div class="products-card">#}
+{##}
+{#    <form action="/myapp/product_entering_post" method="post" enctype="multipart/form-data">#}
+{#      {% csrf_token %}#}
+{##}
+{#      <!-- Name -->#}
+{#      <div class="mb-4">#}
+{#        <label for="name" class="form-label">Product Name</label>#}
+{#        <div class="input-group">#}
+{#          <span class="input-group-text">#}
+{#            <i class="bi bi-box"></i>#}
+{#          </span>#}
+{#          <input type="text" class="form-control"#}
+{#                 name="name" id="name"#}
+{#                 pattern="^[a-zA-Z\s]{3,50}$" required#}
+{#                 placeholder="Enter Product Name"#}
+{#                 oninvalid="this.setCustomValidity('Please enter a valid name (3-50 letters only)')"#}
+{#                 oninput="this.setCustomValidity('')">#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#      <!-- Category -->#}
+{#      <div class="mb-4">#}
+{#        <label for="category" class="form-label">Category</label>#}
+{#        <div class="input-group">#}
+{#          <span class="input-group-text">#}
+{#            <i class="bi bi-list-ul"></i>#}
+{#          </span>#}
+{#          <select class="form-control" name="category" id="category" required#}
+{#                  oninvalid="this.setCustomValidity('Please select a category')"#}
+{#                  oninput="this.setCustomValidity('')">#}
+{#            <option value="" disabled selected>Select a Category</option>#}
+{#            {% for cat in categories %}#}
+{#              <option value="{{ cat.id }}">{{ cat.name }}</option>#}
+{#            {% endfor %}#}
+{#          </select>#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#      <!-- Description -->#}
+{#      <div class="mb-4">#}
+{#        <label for="Description" class="form-label">Description</label>#}
+{#        <textarea id="Description" name="Description" class="form-control"#}
+{#                  rows="4" maxlength="100" required#}
+{#                  placeholder="Write a short description..."></textarea>#}
+{#        <div class="d-flex justify-content-end mt-1">#}
+{#          <small class="text-muted" style="font-size: 11.5px;">Max 100 characters</small>#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#      <!-- Upload Photo -->#}
+{#      <div class="mb-4">#}
+{#        <label for="proof" class="form-label">Upload Photo / Document</label>#}
+{#        <input type="file" class="form-control"#}
+{#               id="proof" name="proof"#}
+{#               accept=".pdf,.doc,.docx,image/*" required#}
+{#               oninvalid="this.setCustomValidity('Please upload a valid document or image')"#}
+{#               oninput="this.setCustomValidity('')">#}
+{#      </div>#}
+{##}
+{#      <!-- Amount -->#}
+{#      <div class="mb-4">#}
+{#        <label for="amount" class="form-label">Amount (₹)</label>#}
+{#        <div class="input-group">#}
+{#          <span class="input-group-text">#}
+{#            <i class="bi bi-currency-rupee"></i>#}
+{#          </span>#}
+{#          <input type="number" class="form-control"#}
+{#                 name="amount" id="amount"#}
+{#                 min="100" max="100000"#}
+{#                 placeholder="Enter amount" required#}
+{#                 oninvalid="this.setCustomValidity('Please enter a valid amount (min 100)')"#}
+{#                 oninput="this.setCustomValidity('')">#}
+{#        </div>#}
+{#      </div>#}
+{##}
+{#      <!-- Hidden Status -->#}
+{#      <input type="hidden" name="status" value="Available">#}
+{##}
+{#      <!-- Action Buttons -->#}
+{#      <div class="d-flex justify-content-end gap-3 mt-5">#}
+{#        <a href="/myapp/shopkeeper_home" class="btn-outline-brand text-decoration-none">#}
+{#          Cancel#}
+{#        </a>#}
+{#        <button type="submit" class="btn-brand">#}
+{#          <i class="bi bi-check2-circle me-1"></i> Submit#}
+{#        </button>#}
+{#      </div>#}
+{##}
+{#    </form>#}
+{##}
+{#  </div>#}
+{#</div>#}
+{##}
+{#{% endblock %}#}
+
+
+
+{% extends 'admin/admin_home.html' %}
+{% load static %}
+{% block body %}
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+  :root {
+    /* Changed to match the Admin Home Sidebar */
+    --brand: #1e293b;       /* Sidebar background color */
+    --brand-dark: #0f172a;  /* Darker shade for hover */
+    --brand-light: #e2e8f0; /* Light shade for file button */
+    --accent-blue: #3b82f6; /* Primary accent color from dashboard */
+  }
+
+  /* Removed body background override to allow dark mode theme to work */
+
+  .products-wrap {
+    max-width: 800px;
+    margin: 20px auto 60px;
+    padding: 0 16px;
+    width: 100%;
+  }
+
+  /* ── HERO HEADER ─────────────────────────────── */
+  .products-hero {
+    /* Dark blue gradient matching sidebar */
+    background: linear-gradient(135deg, var(--brand) 0%, #334155 100%);
+    color: #fff;
+    border-radius: 16px 16px 0 0;
+    padding: 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 8px 24px rgba(30, 41, 59, 0.25);
+  }
+  .products-hero .hero-avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+    flex-shrink: 0;
+  }
+  .products-hero h2 {
+    margin: 0; font-size: 22px; font-weight: 700;
+  }
+  .products-hero p {
+    margin: 4px 0 0; font-size: 13px; opacity: 0.85;
+  }
+
+  /* ── CARD BODY ───────────────────────────────── */
+  .products-card {
+    background-color: var(--card-bg); /* Uses theme variable for dark mode */
+    color: var(--text-color);         /* Uses theme variable */
+    border: 1px solid var(--border-color);
+    border-top: none;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    padding: 32px 28px;
+  }
+
+  /* ── FORM CONTROLS ───────────────────────────── */
+  .form-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-color);
+    opacity: 0.7;
+    margin-bottom: 8px;
+  }
+
+  .form-control {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    border-radius: 8px;
+    border: 1.5px solid var(--border-color);
+    font-size: 14px;
+    padding: 10px 14px;
+    box-shadow: none;
+    transition: all 0.2s ease;
+  }
+
+  .form-control:focus {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  }
+
+  .form-control::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+  }
+
+  /* Input Group Fixes for Theme Compatibility */
+  .input-group-text {
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+    border: 1.5px solid var(--border-color) !important;
+    border-right: none !important;
+    border-radius: 8px 0 0 8px !important;
+  }
+
+  .input-group .form-control {
+    border-left: none !important;
+    border-radius: 0 8px 8px 0 !important;
+  }
+
+  .input-group .form-control:focus {
+    border-left: 1.5px solid var(--accent-blue) !important;
+    box-shadow: none;
+  }
+
+  /* Textarea */
+  textarea.form-control {
+    resize: vertical;
+    min-height: 120px;
+  }
+
+  /* File Input Styling */
+  input[type="file"]::file-selector-button {
+    background-color: var(--brand-light);
+    color: var(--brand-dark);
+    border: none;
+    border-radius: 4px;
+    padding: 6px 14px;
+    margin-right: 12px;
+    font-weight: 600;
+    font-size: 13px;
+    transition: 0.2s;
+    cursor: pointer;
+  }
+  input[type="file"]::file-selector-button:hover {
+    background-color: var(--brand);
+    color: #fff;
+  }
+
+  /* Dark mode fix for file input button */
+  [data-theme="dark"] input[type="file"]::file-selector-button {
+    background-color: #334155;
+    color: #fff;
+  }
+  [data-theme="dark"] input[type="file"]::file-selector-button:hover {
+    background-color: #475569;
+  }
+
+  /* ── BUTTONS ─────────────────────────────────── */
+  .btn-brand {
+    background: var(--brand);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-size: 14px;
+    transition: background 0.15s ease;
+  }
+  .btn-brand:hover {
+    background: var(--brand-dark);
+    color: #fff;
+  }
+
+  .btn-outline-brand {
+    background: transparent;
+    border: 1.5px solid var(--accent-blue);
+    color: var(--accent-blue);
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-size: 14px;
+    transition: all 0.15s ease;
+  }
+  .btn-outline-brand:hover {
+    background: var(--accent-blue);
+    color: #fff;
+  }
+
+  /* Dark mode hover fix for cancel button */
+  [data-theme="dark"] .btn-outline-brand:hover {
+    color: #fff;
+  }
+
+  @media (max-width: 576px) {
+    .products-hero { padding: 22px 20px; }
+    .products-card { padding: 24px 20px; }
+  }
+</style>
+
+<!-- Wrapped in col-12 to fit perfectly inside the Admin Home row grid -->
+<div class="col-12">
+  <div class="products-wrap">
+
+    <!-- ── HERO ───────────────────────────────── -->
+    <div class="products-hero">
+      <div class="hero-avatar">
+        <i class="bi bi-box-seam"></i>
+      </div>
+      <div>
+        <h2>Add tips</h2>
+        <p>Create a new product for your inventory</p>
+      </div>
+    </div>
+
+    <!-- ── CARD ───────────────────────────────── -->
+    <div class="products-card">
+
+      <form action="/myapp/add_tips_post" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Name -->
+        <div class="mb-4">
+          <label for="tips" class="form-label"> tips</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-box"></i>
+            </span>
+            <input type="text" class="form-control"
+                   name="tips" id="tips"
+                   pattern="^[a-zA-Z\s]{3,50}$" required
+                   placeholder="Enter tips Name"
+                   oninvalid="this.setCustomValidity('Please enter a valid name (3-50 letters only)')"
+                   oninput="this.setCustomValidity('')">
+          </div>
+        </div>
+
+        <!-- Category -->
+               <!-- Category Dropdown -->
+
+
+        <!-- Description -->
+        <div class="mb-4">
+          <label for="description" class="form-label">description</label>
+          <textarea id="description" name="description" class="form-control"
+                    rows="4" maxlength="100" required
+                    placeholder="Write a short description..."></textarea>
+          <div class="d-flex justify-content-end mt-1">
+            <small class="text-muted" style="font-size: 11.5px;">Max 100 characters</small>
+          </div>
+        </div>
+
+
+
+
+        <!-- Hidden Status -->
+
+        <!-- Action Buttons -->
+        <div class="d-flex justify-content-end gap-3 mt-5">
+          <a href="/myapp/admin_home#a" class="btn-outline-brand text-decoration-none">
+            Cancel
+          </a>
+          <button type="submit" class="btn-brand">
+            <i class="bi bi-check2-circle me-1"></i> Submit
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

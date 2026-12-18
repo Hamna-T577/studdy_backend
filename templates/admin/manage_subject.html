@@ -1429,10 +1429,12 @@
             <thead>
               <tr>
                 <th>Sl. No.</th>
-                <th>subject Name</th>
-                <th>syllabus</th>
+                <th> Name</th>
+                <th>artist</th>
 
-                <th>Action</th>
+                <th>album</th>
+                  <th>released date</th>
+                  <th>action</th>
               </tr>
             </thead>
             <tbody>
@@ -1442,12 +1444,17 @@
                 <td>{{ forloop.counter }}</td>
                 <!-- Name -->
                 <td>
-                  <div class="u-name">{{ i.subject_name }}</div>
+                  <div class="u-name">{{ i.name }}</div>
                 </td>
 
                 <!-- Description -->
                 <td>
-                  <div class="u-meta">{{ i.syllabus }}</div>
+                  <div class="u-meta">{{ i.artist }}</div>
+                </td>
+                   <td>
+                  <div class="u-meta">{{ i.album }}</div>
+                </td> <td>
+                  <div class="u-meta">{{ i.release_date|slice:':10' }}</div>
                 </td>
 
 
@@ -1463,7 +1470,6 @@
 
 
 
-                              <!-- Action -->
 
               </tr>
               {% endfor %}

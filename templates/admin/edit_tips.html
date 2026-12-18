@@ -1,0 +1,565 @@
+{#{% extends 'admin/admin_home.html' %}#}
+{##}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#{% extends 'house_owner/house_owner_home.html' %}#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Edit category</title>#}
+{#    <style>#}
+{#         body{#}
+{#            background-color:darkgrey;#}
+{#        }#}
+{#        .form-row {#}
+{#        display: flex;#}
+{#        align-items: center;#}
+{#        justify-content: center;#}
+{#        margin-bottom: 20px;#}
+{#    }#}
+{##}
+{#    .form-row label {#}
+{#        width: 150px;#}
+{#        text-align: left;#}
+{#    }#}
+{##}
+{#    .form-row input {#}
+{#        width: 250px;#}
+{#    }#}
+{##}
+{#    h1 {#}
+{#        text-align: center;#}
+{#    }#}
+{#    form{#}
+{#        text-align: center;#}
+{#    }#}
+{#    </style>#}
+{#</head>#}
+{#{% block body %}#}
+{#<body>#}
+{##}
+{##}
+{##}
+{#    <h1>Edit Details </h1>#}
+{#    <br><br>#}
+{#    <form action="/myapp/edit_house_details_post" method="post">#}
+{#        <input hidden name="id" value="{{ data.id }}">#}
+{#        <div class="form-row">#}
+{#         <label>Rooms :</label>#}
+{#        <input value="{{ data.rooms }}" name="rooms" type="text" placeholder="enter rooms"    min="1" max="12000" required#}
+{#         oninvalid="this.setCustomValidity('Please enter a valid  (1-12000)')"#}
+{#         oninput="this.setCustomValidity('')">#}
+{#        </div>#}
+{#        <br><br>#}
+{#        <div class="form-row">#}
+{#         <label>Room Number :</label>#}
+{#        <input value="{{ data.room_number }}" name="room_number" type="text" placeholder="enter room number"   min="1" max="120000" required#}
+{#         oninvalid="this.setCustomValidity('Please enter a valid 120000 ')"#}
+{#         oninput="this.setCustomValidity('')">#}
+{#        </div>#}
+{#        <br><br>#}
+{#        <div class="form-row">#}
+{#        <label>Description :</label>#}
+{#        <input value="{{ data.description }}" name="description" type="text" placeholder="enter description"#}
+{#         pattern="^[a-zA-Z\s]{2,1000}$" required#}
+{#         oninvalid="this.setCustomValidity('Please enter a valid sentence (2-1000 letters only)')"#}
+{#         oninput="this.setCustomValidity('')"#}
+{#        >#}
+{#        </div>#}
+{#        <br><br>#}
+{#        <div class="form-row">#}
+{#        <label>latitude :</label>#}
+{#        <input value="{{ data.latitude }}" name="latitude" type="text" placeholder="enter latitude">#}
+{#        </div>#}
+{#        <br><br>#}
+{#        <label>latitude :</label>#}
+{#        <input value="{{ data.longitude }}" name="longitude" type="text" placeholder="enter longitude">#}
+{#        </div>#}
+{#        <br><br>#}
+{#        <div class="form-row">#}
+{#        <label>photo :</label>#}
+{#        <input value="{{ data.photo }}" name="photo" type="file"  accept="image/*" required#}
+{#         oninvalid="this.setCustomValidity('Please upload an image')"#}
+{#         oninput="this.setCustomValidity('')">#}
+{#        </div>#}
+{#        <br><br>#}
+{#         <label>amount :</label>#}
+{#        <input value="{{ data.amount }}" name="amount" type="number" placeholder="enter amount"   min="1" max="10000000000" required#}
+{#         oninvalid="this.setCustomValidity('Please enter a valid amount ')"#}
+{#         oninput="this.setCustomValidity('')">#}
+{#        </div>#}
+{#        <br><br>#}
+{#        <button style="width: 200px;height: 50px;" type="submit"> <b>Edit </b></button>#}
+{##}
+{#    </form>#}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{#<div class="row justify-content-center">#}
+{#    <div class="col-md-8 col-lg-6">#}
+{##}
+{#        <div class="site-section-title text-center mb-4">#}
+{#            <h2>Edit Product</h2>#}
+{#            <p>Update the details of your property and save the changes.</p>#}
+{#        </div>#}
+{##}
+{#        <form action="/myapp/edit_product_post" method="post"#}
+{#              enctype="multipart/form-data"#}
+{#              class="bg-white p-4 shadow-sm rounded-0">#}
+{##}
+{#            {% csrf_token %}#}
+{#            <input type="hidden" name="id" value="{{ data.id }}">#}
+{##}
+{##}
+{#         <div class="form-group mb-3">#}
+{#                <label for="rooms" class="text-black font-weight-bold">Name</label>#}
+{#                <input value="{{ data.name }} " name="name" id="name" type="text"#}
+{#                       class="form-control d-block rounded-0"#}
+{#                       placeholder="Enter name"#}
+{#                       min="1" max="10" required#}
+{#                       oninvalid="this.setCustomValidity('Please enter a valid number (1-10)')"#}
+{#                       oninput="this.setCustomValidity('')">#}
+{#            </div>#}
+{##}
+{#<div class="form-group row mb-3">#}
+{#                <label for="name" class="col-sm-4 col-form-label text-black font-weight-bold"> Name</label>#}
+{#                <div class="col-sm-8">#}
+{#                    <div class="input-group">#}
+{#                        <input value="{{ data.name }}" type="text" class="form-control rounded-0"#}
+{#                               name="name" id="name"#}
+{#                               pattern="^[a-zA-Z\s]{3,50}$" required#}
+{#                               placeholder="Enter Category Name"#}
+{#                               oninvalid="this.setCustomValidity('Please enter a valid name (3-50 letters only)')"#}
+{#                               oninput="this.setCustomValidity('')">#}
+{#                        <div class="input-group-append">#}
+{#                            <span class="input-group-text rounded-0 bg-white text-muted">#}
+{#                                <i class="bi bi-person"></i>#}
+{#                            </span>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{##}
+{##}
+{##}
+{# <div class="mb-3">#}
+{#                <label for="suggestion" class="form-label">#}
+{##}
+{#                    Description#}
+{#                </label>#}
+{##}
+{#                <textarea#}
+{#                    id="Description"#}
+{#                    name="Description"#}
+{#                    class="form-control"#}
+{#                    rows="4"#}
+{#                    maxlength="100"#}
+{#                    required>{{ data.description }}</textarea>#}
+{##}
+{#                <small class="text-muted">#}
+{#                    Maximum 100 characters.#}
+{#                </small>#}
+{#            </div>#}
+{##}
+{##}
+{##}
+{#         <div class="form-group mb-3">#}
+{#                <label for="photo" class="text-black font-weight-bold">Photo</label>#}
+{#                <input name="photo" id="photo" type="file" accept="image/*"#}
+{#                       class="form-control d-block rounded-0"#}
+{#                       oninvalid="this.setCustomValidity('Please upload an image')"#}
+{#                       oninput="this.setCustomValidity('')">#}
+{#                {% if data.photo %}#}
+{#                    <small class="text-muted d-block mt-2">#}
+{#                        Current photo:<a href="{{ data.photo }}" target="_blank">View</a>#}
+{#                        Current photo: <a href="{{ data.photo }}"  target="_blank"><img src="{{ data.photo }}" alt="" height="100" width="100"></a>#}
+{#                    </small>#}
+{#                {% endif %}#}
+{#            </div>#}
+{##}
+{#            <div class="form-group mb-4">#}
+{#                <label for="amount" class="text-black font-weight-bold">Amount</label>#}
+{#                <input value="{{ data.amount }}" name="amount" id="amount" type="number"#}
+{#                       class="form-control d-block rounded-0"#}
+{#                       placeholder="Enter amount"#}
+{#                       min="1" max="100000" required#}
+{#                       oninvalid="this.setCustomValidity('Please enter a valid amount')"#}
+{#                       oninput="this.setCustomValidity('')">#}
+{#            </div>#}
+{##}
+{##}
+{##}
+{#<div class="form-group row mb-3">#}
+{#    <label class="col-sm-4 col-form-label text-black font-weight-bold">#}
+{#        Availability#}
+{#    </label>#}
+{##}
+{#    <div class="col-sm-8 d-flex align-items-center">#}
+{##}
+{#        <div class="form-check mr-4">#}
+{#            <input class="form-check-input"#}
+{#                   type="radio"#}
+{#                   name="status"#}
+{#                   id="available"#}
+{#                   value="Available"#}
+{#                   {% if data.status == "Available" %}checked{% endif %}#}
+{#                   required>#}
+{##}
+{#            <label class="form-check-label" for="available">#}
+{#                Available#}
+{#            </label>#}
+{#        </div>#}
+{##}
+{#        <div class="form-check">#}
+{#            <input class="form-check-input"#}
+{#                   type="radio"#}
+{#                   name="status"#}
+{#                   id="unavailable"#}
+{#                   value="Unavailable"#}
+{#                   {% if data.status == "Unavailable" %}checked{% endif %}>#}
+{##}
+{#            <label class="form-check-label" for="unavailable">#}
+{#                Unavailable#}
+{#            </label>#}
+{#        </div>#}
+{##}
+{#    </div>#}
+{#</div>#}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{#            <div class="d-flex justify-content-between align-items-center">#}
+{#                <button  type="submit" class="btn btn-success text-white rounded-0 px-4 py-2">#}
+{#                    Save Changes#}
+{#                </button>#}
+{#                <a href="/myapp/manage_product#a"#}
+{#                   class="btn btn-outline-secondary rounded-0 px-4 py-2">#}
+{#                    Cancel#}
+{#                </a>#}
+{#            </div>#}
+{#        </form>#}
+{##}
+{#    </div>#}
+{#</div>#}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{#<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC6v5-2uaq_wusHDktM9ILcqIrlPtnZgEk&callback=initialize" async defer></script>#}
+{##}
+{#<script type="text/javascript">#}
+{#    var map, marker;#}
+{##}
+{#    function initialize() {#}
+{#        var myLatlng = new google.maps.LatLng(11.868536, 75.363197);#}
+{#        var myOptions = {#}
+{#            zoom: 7,#}
+{#            center: myLatlng,#}
+{#            mapTypeId: google.maps.MapTypeId.ROADMAP#}
+{#        };#}
+{#        map = new google.maps.Map(document.getElementById("gmap"), myOptions);#}
+{#        marker = new google.maps.Marker({#}
+{#            position: myLatlng,#}
+{#            map: map#}
+{#        });#}
+{##}
+{#        google.maps.event.addListener(map, "click", function (event) {#}
+{#            var clickLat = event.latLng.lat();#}
+{#            var clickLon = event.latLng.lng();#}
+{#            document.getElementById("lt").value = clickLat.toFixed(5);#}
+{#            document.getElementById("lg").value = clickLon.toFixed(5);#}
+{#            marker.setPosition(new google.maps.LatLng(clickLat, clickLon));#}
+{#        });#}
+{##}
+{#        GetMylocation();#}
+{#    }#}
+{##}
+{#    function GetMylocation() {#}
+{#        if (navigator.geolocation) {#}
+{#            navigator.geolocation.getCurrentPosition(showPosition, function () {#}
+{#                // User denied — silent fallback#}
+{#            });#}
+{#        }#}
+{#    }#}
+{##}
+{#    function showPosition(position) {#}
+{#        var lat = position.coords.latitude;#}
+{#        var lon = position.coords.longitude;#}
+{#        document.getElementById("lt").value = lat.toFixed(5);#}
+{#        document.getElementById("lg").value = lon.toFixed(5);#}
+{##}
+{#        var myLatlng = new google.maps.LatLng(lat, lon);#}
+{#        map.setCenter(myLatlng);#}
+{#        map.setZoom(14);#}
+{#        marker.setPosition(myLatlng);#}
+{#    }#}
+{#</script>#}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{#</body>{% endblock %}#}
+{#</html>#}
+
+
+{% extends 'admin/admin_home.html' %}
+{% load static %}
+{% block body %}
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+  :root {
+    --brand: #1e293b;
+    --brand-dark: #0f172a;
+    --brand-light: #e2e8f0;
+    --accent-blue: #3b82f6;
+    --bg-color: #f8fafc;
+    --card-bg: #ffffff;
+    --text-color: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+  }
+
+  [data-theme="dark"] {
+    --bg-color: #0f172a;
+    --card-bg: #1e293b;
+    --text-color: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+  }
+
+  .product-wrap { width: 100%; margin: 0; padding: 0; }
+
+  .product-hero {
+    background: linear-gradient(135deg, var(--brand) 0%, #334155 100%);
+    color: #fff;
+    border-radius: 16px 16px 0 0;
+    padding: 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 8px 24px rgba(30, 41, 59, 0.25);
+  }
+  .product-hero .hero-avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+    flex-shrink: 0;
+  }
+  .product-hero h2 { margin: 0; font-size: 22px; font-weight: 700; color: #fff; }
+  .product-hero p { margin: 4px 0 0; font-size: 13px; opacity: 0.85; color: #fff; }
+
+  .product-card {
+    background-color: var(--card-bg) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+    border-top: none;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    padding: 32px 28px;
+  }
+
+  .form-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-color) !important;
+    opacity: 0.7;
+    margin-bottom: 8px;
+  }
+
+  .form-control {
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-color) !important;
+    font-size: 14px;
+    padding: 10px 14px;
+    box-shadow: none;
+    transition: all 0.2s ease;
+  }
+
+  .form-control:focus {
+    border-color: var(--accent-blue) !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  }
+
+  .form-control::placeholder {
+    color: var(--text-muted) !important;
+    opacity: 1;
+  }
+
+  textarea.form-control { resize: vertical; min-height: 100px; }
+
+  .input-group-text {
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+    border: 1.5px solid var(--border-color) !important;
+    border-right: none !important;
+    border-radius: 8px 0 0 8px !important;
+  }
+
+  .input-group .form-control {
+    border-left: none !important;
+    border-radius: 0 8px 8px 0 !important;
+  }
+
+  .input-group .form-control:focus {
+    border-left: 1.5px solid var(--accent-blue) !important;
+    box-shadow: none;
+  }
+
+  .photo-preview {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: 10px;
+    margin-top: 10px;
+  }
+  .photo-preview img {
+    height: 64px; width: 64px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid var(--card-bg);
+  }
+  .photo-preview span { font-size: 13px; color: var(--text-color) !important; font-weight: 600; }
+
+  .status-group { display: flex; gap: 20px; align-items: center; padding-top: 6px; }
+  .status-group .form-check { margin: 0; padding-left: 2rem; }
+  .status-group .form-check-input {
+    width: 1.2rem; height: 1.2rem; margin-left: -2rem;
+    background-color: var(--bg-color);
+    border-color: var(--border-color);
+    cursor: pointer;
+  }
+  .status-group .form-check-input:checked { background-color: var(--accent-blue); border-color: var(--accent-blue); }
+  .status-group .form-check-label { font-size: 14px; font-weight: 500; color: var(--text-color) !important; cursor: pointer; }
+
+  .btn-brand {
+    background: var(--brand);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-size: 14px;
+    transition: background 0.15s ease;
+  }
+  .btn-brand:hover { background: var(--brand-dark); color: #fff; }
+
+  .btn-outline-brand {
+    background: transparent;
+    border: 1.5px solid var(--accent-blue);
+    color: var(--accent-blue);
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-size: 14px;
+    transition: all 0.15s ease;
+  }
+  .btn-outline-brand:hover { background: var(--accent-blue); color: #fff; }
+
+  [data-theme="dark"] .btn-outline-brand:hover { color: #fff; }
+
+  @media (max-width: 576px) {
+    .product-hero { padding: 22px 20px; }
+    .product-card { padding: 24px 20px; }
+  }
+</style>
+
+<div class="col-12">
+  <div class="product-wrap">
+
+    <div class="product-hero">
+      <div class="hero-avatar">
+        <i class="bi bi-box-seam"></i>
+      </div>
+      <div>
+        <h2>Edit Product</h2>
+        <p>Update the details of your product and save the changes</p>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <form action="/myapp/edit_product_post" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <input type="hidden" name="id" value="{{ data.id }}">
+
+        <div class="row">
+
+
+          <div class="col-lg-6 mb-4">
+            <label for="title" class="form-label">title</label>
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-box"></i>
+              </span>
+              <input type="text" class="form-control"
+                     name="title" id="title" value="{{ data.title }}"
+                     pattern="^[a-zA-Z\s]{3,50}$" required
+                     placeholder="Enter title Name"
+                     oninvalid="this.setCustomValidity('Please enter a valid name (3-50 letters only)')"
+                     oninput="this.setCustomValidity('')">
+            </div>
+          </div>
+
+
+        </div>
+
+        <div class="mb-4">
+          <label for="description" class="form-label">description</label>
+          <textarea id="description" name="description" class="form-control"
+                    rows="3" maxlength="100" required
+                    placeholder="Write a short description...">{{ data.description }}</textarea>
+          <div class="d-flex justify-content-end mt-1">
+            <small style="color: var(--text-muted) !important; font-size: 11.5px;">Max 100 characters</small>
+          </div>
+        </div>
+
+
+
+
+
+
+
+        <div class="d-flex justify-content-end gap-3 mt-4">
+          <a href="/myapp/view_tips#a" class="btn-outline-brand text-decoration-none">
+            Cancel
+          </a>
+          <button type="submit" class="btn-brand">
+            <i class="bi bi-check2-circle me-1"></i> Save Changes
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

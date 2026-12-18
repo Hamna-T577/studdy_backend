@@ -33,7 +33,12 @@ urlpatterns=[
     path('edit_subject_post',views.edit_subject_post),
     path('edit_subject/<id>',views.edit_subject),
     path('view_feedback',views.view_feedback),
-
+    path('add_feedback',views.add_feedback),
+    path('edit_tips_post',views.edit_tips_post),
+    path('edit_tips/<id>',views.edit_tips),
+    path('view_tips',views.view_tips),
+    path('add_tips',views.add_tips),
+    path('add_tips_post',views.add_tips_post),
 
 
 
