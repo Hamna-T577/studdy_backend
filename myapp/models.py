@@ -49,12 +49,7 @@ class Feedback(models.Model):
 class Subject(models.Model):
     STUDENT=models.ForeignKey(Students,on_delete=models.CASCADE)
     subject_name=models.CharField(max_length=100)
-    syllabus=models.CharField(max_length=100)
-
-
-
-
-
+    syllabus = models.TextField()
 
 
 class Exam(models.Model):
@@ -62,10 +57,6 @@ class Exam(models.Model):
     exam_name=models.CharField(max_length=100)
     exam_date=models.CharField(max_length=100)
     exam_time=models.CharField(max_length=100)
-
-
-
-
 
 
 
@@ -79,7 +70,6 @@ class Study_plan_table(models.Model):
     study_hours=models.CharField(max_length=100)
     created_date=models.CharField(max_length=100)
     status=models.CharField(max_length=100)
-
 
 
 
@@ -102,7 +92,7 @@ class Material_table(models.Model):
     material_type=models.CharField(max_length=100)
     file_path=models.CharField(max_length=100)
     description=models.CharField(max_length=100)
-    updated_date=models.CharField(max_length=100)
+    uploaded_date=models.CharField(max_length=100)
 
 
 
@@ -120,7 +110,7 @@ class Group_table(models.Model):
 
 
 class Chat_table(models.Model):
-    GROUP=models.ForeignKey(Group_table,on_delete=models.CASCADE)
+    GROUP_TABLE=models.ForeignKey(Group_table,on_delete=models.CASCADE)
     message=models.CharField(max_length=100)
     message_type=models.CharField(max_length=100)
 
@@ -130,16 +120,11 @@ class Chat_table(models.Model):
 
 
 class Joined_group_table(models.Model):
-    GROUP=models.ForeignKey(Group_table,on_delete=models.CASCADE)
+    GROUP_TABLE=models.ForeignKey(Group_table,on_delete=models.CASCADE)
     STUDENT=models.ForeignKey(Students,on_delete=models.CASCADE)
     joined_date=models.CharField(max_length=100)
     member_role=models.CharField(max_length=100)
     status=models.CharField(max_length=100)
-
-
-
-
-
 
 
 class Task_table(models.Model):

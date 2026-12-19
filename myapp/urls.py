@@ -39,6 +39,20 @@ urlpatterns=[
     path('view_tips',views.view_tips),
     path('add_tips',views.add_tips),
     path('add_tips_post',views.add_tips_post),
+    path('delete_tips/<id>',views.delete_tips),
+    path('view_tips_students',views.view_tips_students),
+    path('view_subject_student',views.view_subject_student),
+    path('add_subject_student',views.add_subject_student),
+    path('edit_subject_student',views.edit_subject_student),
+    path('add_material',views.add_material),
+    path('view_material',views.view_material),
+    path('edit_material',views.edit_material),
+    path('edit_grp',views.edit_grp),
+    path('add_grp',views.add_grp),
+    path('view_grp',views.view_grp),
+    path('add_study_plan',views.add_study_plan),
+    path('view_study_plan',views.view_study_plan),
+
 
 
 

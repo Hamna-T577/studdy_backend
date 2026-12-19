@@ -10,6 +10,10 @@ from django.shortcuts import render, redirect
 # Create your views here.
 from django.views.decorators.cache import never_cache
 
+from google.genai import types
+import json
+from google import genai
+from django.db import transaction
 from myapp.models import *
 def index(request):
     return render(request,'index.html')
@@ -533,7 +537,7 @@ def view_tips(request):
 @login_required(login_url='/myapp/login1')
 @never_cache
 def edit_tips(request,id):
-    data=Songs.objects.get(id=id)
+    data=Tips.objects.get(id=id)
     return render(request,'admin/edit_tips.html',{'data':data})
 
 
@@ -541,9 +545,551 @@ def edit_tips(request,id):
 @login_required(login_url='/myapp/login1')
 @never_cache
 def edit_tips_post(request):
+    id=request.POST['id']
     title = request.POST['title']
     description = request.POST['description']
 
     Tips.objects.filter(id=id).update(title=title,description=description)
     return redirect('/myapp/view_tips#a')
 
+def delete_tips(request,id):
+    Tips.objects.get(id=id).delete()
+    messages.success(request,'Successfully deleted')
+    return redirect('/myapp/view_tips#a')
+
+def view_tips_students(request):
+    ar=[]
+    data=Tips.objects.all()
+    for i in data:
+        ar.append({
+            'id':i.id,
+            'title':i.title,
+            'description':i.description,
+        })
+    return JsonResponse({"status":'ok','message':'ar'})
+
+
+def add_subject_student(request):
+    name=request.POST['name']
+    syllabus=request.POST['syllabus']
+    uid=request.POST['uid']
+    exam_name=request.POST['exam_name']
+    exam_date=request.POST['exam_date']
+    exam_time=request.POST['exam_time']
+    ob=Subject()
+    ob.STUDENT_id=uid
+    ob.subject_name=name
+    ob.syllabus=syllabus
+    ob.save()
+    obj=Exam()
+    obj.SUBJECT=ob
+    obj.exam_name=exam_name
+    obj.exam_date=exam_date
+    obj.exam_time=exam_time
+    obj.save()
+    return JsonResponse({"status":'ok'})
+
+def view_subject_student(request):
+    uid=request.POST['uid']
+    ar=[]
+    data=Exam.objects.filter(SUBJECT__STUDENT_id=uid)
+    for i in data:
+        ar.append({
+            'id':i.id,
+            'subject_id':i.SUBJECT.id,
+            'name':i.SUBJECT.subject_name,
+            'syllabus':i.SUBJECT.syllabus,
+            'exam_name':i.exam_name,
+            'exam_date':i.exam_date,
+            'exam_time':i.exam_time,
+
+        })
+    return JsonResponse({"status":'ok','message':ar})
+
+def edit_subject_student(request):
+    name=request.POST['name']
+    syllabus=request.POST['syllabus']
+    exam_name = request.POST['exam_name']
+    exam_date = request.POST['exam_date']
+    exam_time = request.POST['exam_time']
+    uid=request.POST['uid']
+    exam=Exam.objects.get(id=uid)
+    obj=exam.SUBJECT
+    obj.subject_name=name
+    obj.syllabus=syllabus
+    obj.save()
+    exam.exam_time=exam_time
+    exam.exam_date=exam_date
+    exam.exam_name=exam_name
+    exam.save()
+
+    return JsonResponse({"status":'ok'})
+
+
+
+def add_material(request):
+    material_name=request.POST['material_name']
+    material_type=request.POST['material_type']
+    description=request.POST['description']
+    filepath=request.POST['filepath']
+    subject_id=request.POST['subject_id']
+    uid=request.POST['uid']
+    obj=Material_table()
+    obj.SUBJECT_id=subject_id
+    obj.STUDENT_id=uid
+    obj.material_name=material_name
+    obj.material_type=material_type
+    obj.description=description
+    obj.file_path=filepath
+    obj.uploaded_date=datetime.today()
+    obj.save()
+    return JsonResponse({'status':'ok'})
+
+def view_material(request):
+    ar=[]
+    uid=request.POST['uid']
+    data=Material_table.objects.filter(STUDENT_id=uid)
+    for i in data:
+        ar.append({
+            'id':i.id,
+            'subject_id':i.SUBJECT.id,
+            'subject_name':i.SUBJECT.subject_name,
+            'material_name':i.material_name,
+            'material_type':i.material_type,
+            'description':i.description,
+            'filepath':i.file_path,
+            'date':i.uploaded_date,
+        })
+    return JsonResponse({"status":'ok','message':ar})
+
+def edit_material(request):
+    material_name = request.POST['material_name']
+    material_type = request.POST['material_type']
+    description = request.POST['description']
+    filepath = request.POST['filepath']
+    date=request.POST['date']
+    material_id = request.POST['material_id']
+    uid=request.POST['uid']
+    Material_table.objects.filter(STUDENT_id=uid,id=material_id).update(material_type=material_type,material_name=material_name,description=description,file_path=filepath,uploaded_date=date)
+    return JsonResponse({"status":"ok"})
+
+
+
+def add_grp(request):
+    grp_name=request.POST['grp_name']
+    grp_description=request.POST['grp_description']
+    status=request.POST['status']
+    uid=request.POST['uid']
+    obj=Group_table()
+    obj.STUDENT_id=uid
+    obj.group_name=grp_name
+    obj.group_description=grp_description
+    obj.created_date=datetime.today()
+    obj.group_status=status
+    obj.save()
+    return JsonResponse({"status":'ok'})
+
+
+def view_grp(request):
+    ar=[]
+    uid=request.POST['uid']
+    data=Group_table.objects.filter(STUDENT_id=uid)
+    for i in data:
+        ar.append({
+            'id':i.id,
+            'grp_name':i.group_name,
+            'grp_description':i.group_description,
+            'date':i.created_date,
+            'status':i.group_status,
+
+        })
+    return JsonResponse({"status":'ok','message':ar})
+
+def edit_grp(request):
+    grp_name = request.POST['grp_name']
+    grp_description = request.POST['grp_description']
+    date = request.POST['date']
+    status = request.POST['status']
+    uid=request.POST['uid']
+
+    Group_table.objects.filter(STUDENT_id=uid).update(group_name=grp_name,group_description=grp_description,created_date=date,group_status=status)
+    return JsonResponse({"status":'ok'})
+
+
+#
+# def add_study_plan(request):
+#     study_plan=request.POST['study_hours']
+#     uid=request.POST['subject_id']
+#     obj=Study_plan_table()
+#     obj.SUBJECT_id=uid
+#     obj.study_hours=study_plan
+#     obj.save()
+#     return JsonResponse({"status":'ok'})
+
+
+
+
+
+
+def add_study_plan(request):
+
+    uid = request.POST.get('uid')
+    subject_id = request.POST.get('subject_id')
+    study_hours = request.POST.get('study_hours')
+
+    # Validate input
+    if not uid or not subject_id or not study_hours:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Please provide all required details'
+        })
+
+    try:
+        hours = float(study_hours)
+
+        if hours <= 0 or hours > 24:
+            raise ValueError
+
+    except ValueError:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Enter valid study hours'
+        })
+
+    # Get student's subject
+    try:
+        subject = Subject.objects.get(
+            id=subject_id,
+            STUDENT_id=uid
+        )
+    except Subject.DoesNotExist:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Subject not found'
+        })
+
+    # Get exam details
+    exam = Exam.objects.filter(SUBJECT=subject).first()
+
+    if not exam:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Please add exam details first'
+        })
+
+    # Validate exam date
+    raw_exam_date = str(exam.exam_date).strip()
+    exam_date = None
+
+    for fmt in ['%Y-%m-%d', '%d-%m-%Y', '%d/%m/%Y']:
+        try:
+            exam_date = datetime.strptime(
+                raw_exam_date, fmt
+            ).date()
+            break
+        except ValueError:
+            continue
+
+    today_date = datetime.today().date()
+
+    if exam_date is None:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Invalid exam date. Use YYYY-MM-DD format.'
+        })
+
+    if exam_date <= today_date:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Exam date must be a future date'
+        })
+
+    today = today_date.strftime('%Y-%m-%d')
+    exam_date_text = exam_date.strftime('%Y-%m-%d')
+
+    # Prepare AI prompt
+    prompt = f"""
+    You are an intelligent AI study planner.
+
+    Prepare a personalized study plan for a student.
+
+    Subject: {subject.subject_name}
+
+    Complete Syllabus: {subject.syllabus}
+
+    Examination Date: {exam_date_text}
+
+    Examination Time: {exam.exam_time}
+
+    Available Study Hours Per Day: {hours}
+
+    Today's Date: {today}
+
+    Instructions:
+
+    1. Divide the syllabus into small study tasks.
+    2. Arrange tasks in a logical learning order.
+    3. Assign a due date to each task.
+    4. All task dates must be from today up to
+       the day before the examination.
+    5. Use YYYY-MM-DD date format.
+    6. Assign priority as High, Medium or Low.
+    7. Give a useful description for each task.
+    8. Include revision and practice tasks.
+    9. Consider the student's available study hours.
+    10. Do not create tasks after the exam date.
+
+    Return only valid JSON matching the given schema.
+    """
+
+    # JSON response format
+    schema = {
+        "type": "OBJECT",
+        "properties": {
+            "plan_title": {
+                "type": "STRING"
+            },
+            "tasks": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "task_name": {
+                            "type": "STRING"
+                        },
+                        "description": {
+                            "type": "STRING"
+                        },
+                        "due_date": {
+                            "type": "STRING"
+                        },
+                        "priority": {
+                            "type": "STRING",
+                            "enum": ["High", "Medium", "Low"]
+                        }
+                    },
+                    "required": [
+                        "task_name",
+                        "description",
+                        "due_date",
+                        "priority"
+                    ]
+                }
+            }
+        },
+        "required": [
+            "plan_title",
+            "tasks"
+        ]
+    }
+
+    # Connect to Gemini and try available models
+    ai_data = None
+
+    try:
+        client = genai.Client()
+
+        models = [
+            'gemini-4-hydrogen',
+            'gemini-3.8-flash',
+            'gemini-3.5-flash-lite'
+        ]
+
+        for model_name in models:
+
+            try:
+                print("Trying AI model:", model_name)
+
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config={
+                        "response_mime_type": "application/json",
+                        "response_json_schema": schema
+                    }
+                )
+
+                if response and response.text:
+                    ai_data = json.loads(response.text)
+                    print("Successfully generated using:", model_name)
+                    break
+
+            except Exception as e:
+                print("Model failed:", model_name, str(e))
+
+        if ai_data is None:
+            return JsonResponse({
+                'status': 'error',
+                'message': 'All AI models are temporarily unavailable. Try again.'
+            }, status=503)
+
+    except Exception as e:
+        print("Gemini connection error:", str(e))
+
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Unable to connect to AI'
+        }, status=503)
+
+    # Validate generated data
+    try:
+
+        plan_title = ai_data.get('plan_title', '').strip()
+        tasks = ai_data.get('tasks', [])
+
+        if not plan_title or not tasks:
+            raise ValueError("AI generated incomplete data")
+
+        valid_tasks = []
+
+        for task in tasks:
+
+            task_name = task['task_name'].strip()
+            description = task['description'].strip()
+            priority = task['priority'].title()
+
+            task_date = datetime.strptime(
+                task['due_date'], '%Y-%m-%d'
+            ).date()
+
+            if task_date < today_date or task_date >= exam_date:
+                raise ValueError("Invalid task due date")
+
+            if not task_name or not description:
+                raise ValueError("Task details are incomplete")
+
+            if priority not in ['High', 'Medium', 'Low']:
+                raise ValueError("Invalid task priority")
+
+            valid_tasks.append({
+                'task_name': task_name,
+                'description': description,
+                'due_date': task_date.strftime('%Y-%m-%d'),
+                'priority': priority
+            })
+
+    except Exception as e:
+        print("AI data validation error:", str(e))
+
+        return JsonResponse({
+            'status': 'error',
+            'message': 'AI generated invalid task details. Please try again.'
+        }, status=502)
+
+    # Save study plan, tasks and progress
+    try:
+
+        with transaction.atomic():
+
+            plan = Study_plan_table.objects.create(
+                SUBJECT=subject,
+                plan_title=plan_title,
+                start_date=today,
+                end_date=exam_date_text,
+                study_hours=str(hours),
+                created_date=today,
+                status='Active'
+            )
+
+            # Save AI-generated tasks
+            for task in valid_tasks:
+
+                Task_table.objects.create(
+                    PLAN=plan,
+                    task_name=task['task_name'],
+                    description=task['description'],
+                    due_date=task['due_date'],
+                    priority=task['priority'],
+                    created_date=today,
+                    status='Pending'
+                )
+
+            # Initial progress
+            Progress_table.objects.create(
+                SUBJECT=subject,
+                PLAN=plan,
+                completed_task='0',
+                total_task=str(len(valid_tasks)),
+                progress_percentage='0',
+                updated_date=today
+            )
+
+        return JsonResponse({
+            'status': 'ok',
+            'message': 'AI Study Plan Generated Successfully',
+            'plan_id': plan.id,
+            'task_count': len(valid_tasks)
+        })
+
+    except Exception as e:
+        print("Database saving error:", str(e))
+
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Unable to save study plan'
+        }, status=500)
+
+
+
+
+
+
+
+def view_study_plan(request):
+
+    uid = request.POST.get('uid')
+    plan_id = request.POST.get('plan_id')
+
+    try:
+        plan = Study_plan_table.objects.get(
+            id=plan_id,
+            SUBJECT__STUDENT_id=uid
+        )
+
+    except (Study_plan_table.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Study plan not found'
+        })
+
+    tasks = Task_table.objects.filter(
+        PLAN=plan
+    ).order_by('due_date', 'id')
+
+    progress = Progress_table.objects.filter(
+        PLAN=plan
+    ).first()
+
+    task_list = []
+
+    for task in tasks:
+        task_list.append({
+            'id': task.id,
+            'task_name': task.task_name,
+            'description': task.description,
+            'due_date': task.due_date,
+            'priority': task.priority,
+            'status': task.status
+        })
+
+    return JsonResponse({
+        'status': 'ok',
+
+        'plan': {
+            'id': plan.id,
+            'plan_title': plan.plan_title,
+            'subject': plan.SUBJECT.subject_name,
+            'start_date': plan.start_date,
+            'end_date': plan.end_date,
+            'study_hours': plan.study_hours,
+            'status': plan.status
+        },
+
+        'tasks': task_list,
+
+        'progress': {
+            'completed_task': progress.completed_task,
+            'total_task': progress.total_task,
+            'progress_percentage': progress.progress_percentage
+        } if progress else None
+    })
