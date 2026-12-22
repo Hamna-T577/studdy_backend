@@ -1093,3 +1093,70 @@ def view_study_plan(request):
             'progress_percentage': progress.progress_percentage
         } if progress else None
     })
+
+
+
+def update_task_status(request):
+
+    uid = request.POST.get('uid')
+    task_id = request.POST.get('task_id')
+
+    try:
+        task = Task_table.objects.get(
+            id=task_id,
+            PLAN__SUBJECT__STUDENT_id=uid
+        )
+
+        # Update task status
+        task.status = 'Completed'
+        task.save()
+
+        plan = task.PLAN
+
+        # Calculate progress
+        tasks = Task_table.objects.filter(PLAN=plan)
+
+        total = tasks.count()
+        completed = tasks.filter(status='Completed').count()
+
+        percentage = 0
+
+        if total > 0:
+            percentage = round((completed / total) * 100, 2)
+
+        # Update Progress table
+        progress, created = Progress_table.objects.get_or_create(
+            PLAN=plan,
+            defaults={
+                'SUBJECT': plan.SUBJECT,
+                'completed_task': '0',
+                'total_task': '0',
+                'progress_percentage': '0',
+                'updated_date': datetime.today().strftime('%Y-%m-%d')
+            }
+        )
+
+        progress.completed_task = str(completed)
+        progress.total_task = str(total)
+        progress.progress_percentage = str(percentage)
+        progress.updated_date = datetime.today().strftime('%Y-%m-%d')
+
+        progress.save()
+
+        return JsonResponse({
+            'status': 'ok',
+            'message': 'Task completed successfully',
+            'completed_task': completed,
+            'total_task': total,
+            'progress_percentage': percentage
+        })
+
+    except Task_table.DoesNotExist:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Task not found'
+        })
+def ViewStudyPlan_all(request):
+    uid=request.POST['uid']
+    data=Study_plan_table.objects.filter(id=uid
+                                         )

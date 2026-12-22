@@ -52,6 +52,7 @@ urlpatterns=[
     path('view_grp',views.view_grp),
     path('add_study_plan',views.add_study_plan),
     path('view_study_plan',views.view_study_plan),
+    path('update_task_status',views.update_task_status),
 
 
 

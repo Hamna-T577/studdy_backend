@@ -130,7 +130,7 @@ class Joined_group_table(models.Model):
 class Task_table(models.Model):
     PLAN=models.ForeignKey(Study_plan_table,on_delete=models.CASCADE)
     task_name=models.CharField(max_length=100)
-    description=models.CharField(max_length=100)
+    description=models.TextField()
     due_date=models.CharField(max_length=100)
 
     priority=models.CharField(max_length=100)
