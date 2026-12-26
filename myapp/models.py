@@ -61,6 +61,7 @@ class Exam(models.Model):
 
 
 
+
 class Study_plan_table(models.Model):
     SUBJECT=models.ForeignKey(Subject,on_delete=models.CASCADE)
     plan_title=models.CharField(max_length=100)
@@ -127,6 +128,7 @@ class Joined_group_table(models.Model):
     status=models.CharField(max_length=100)
 
 
+
 class Task_table(models.Model):
     PLAN=models.ForeignKey(Study_plan_table,on_delete=models.CASCADE)
     task_name=models.CharField(max_length=100)
@@ -137,4 +139,20 @@ class Task_table(models.Model):
 
     created_date=models.CharField(max_length=100)
     status=models.CharField(max_length=100)
+
+
+
+
+class AIChat_table(models.Model):
+
+    STUDENT = models.ForeignKey(
+        Students,
+        on_delete=models.CASCADE
+    )
+
+    sender = models.CharField(max_length=20)
+
+    message = models.TextField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
 

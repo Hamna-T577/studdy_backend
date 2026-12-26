@@ -40,7 +40,7 @@ def login_post(request):
 def logout1(request):
     logout(request)
     messages.success(request,'Logout Successfully')
-    return redirect('/myapp/index')
+    return redirect('/myapp/')
 
 def admin_home(request):
     return render(request,'admin/admin_home.html')
@@ -1156,7 +1156,111 @@ def update_task_status(request):
             'status': 'error',
             'message': 'Task not found'
         })
+
+
 def ViewStudyPlan_all(request):
     uid=request.POST['uid']
-    data=Study_plan_table.objects.filter(id=uid
-                                         )
+    data=Study_plan_table.objects.filter(SUBJECT__STUDENT_id=uid)
+    ar=[]
+    for i in data:
+        ar.append({
+            'id':i.id,
+            'subject_name':i.SUBJECT.subject_name,
+            'plan_title':i.plan_title,
+            'start_date':i.start_date,
+            'end_date':i.end_date,
+            'study_hours':i.study_hours,
+            'created_date':i.created_date,
+            'status':i.status,
+        })
+    return JsonResponse({"status":"ok",'message':ar})
+
+def change_password_user(request):
+    current_password=request.POST['current_password']
+    new_password=request.POST['new_password']
+    confirm_password=request.POST['confirm_password']
+    uid=request.POST['uid']
+    student=Students.objects.get(id=uid)
+    user=student.LOGIN
+    res=check_password(current_password,user.password)
+    if res:
+        if current_password==new_password:
+            return JsonResponse({"status":'not have changed the password'})
+        elif new_password!=confirm_password:
+            return JsonResponse({"status":'password mismatch'})
+        else:
+
+            user.set_password(new_password)
+            user.save()
+            logout(request)
+            return JsonResponse({"status":'ok'})
+    else:
+        return JsonResponse({"status":'current password is wrong'})
+
+
+
+
+
+def add_ai_chat(request):
+    uid = request.POST.get('uid')
+    message = request.POST.get('message')
+
+    if not uid or not message:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Please provide student ID and message'
+        })
+
+    try:
+        student = Students.objects.get(id=uid)
+    except Students.DoesNotExist:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student not found'
+        })
+
+    # Save the student's message
+    AIChat_table.objects.create(
+        STUDENT=student,
+        sender='user',
+        message=message
+    )
+
+    try:
+        # Connect to Gemini
+        client = genai.Client()
+
+        prompt = f"""
+        You are an AI study assistant for students.
+        Answer the student's question in simple and clear language.
+        Give helpful answers related to studying, learning,
+        time management, exams and productivity.
+
+        Student question: {message}
+        """
+
+        response = client.models.generate_content(
+            model='gemini-4-hydrogen',
+            contents=prompt
+        )
+
+        ai_reply = response.text
+
+        # Save Gemini's reply
+        AIChat_table.objects.create(
+            STUDENT=student,
+            sender='ai',
+            message=ai_reply
+        )
+
+        return JsonResponse({
+            'status': 'ok',
+            'user_message': message,
+            'ai_message': ai_reply
+        })
+
+    except Exception as e:
+        return JsonResponse({
+            'status': 'error',
+            'message': str(e)
+        })

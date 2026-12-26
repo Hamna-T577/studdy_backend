@@ -1,17 +1,492 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#<form action="/myapp/login_post" method="post">#}
+{#    <label for="name">Name</label>#}
+{#    <input type="text" name="name" id="name" >#}
+{#    <label for="password">Password</label>#}
+{#    <input type="password" id="password" name="password">#}
+{#    <button type="submit">Login</button>#}
+{#    <a href="/myapp/forgotpassword">Forgot password</a>#}
+{#</form>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in — StudyMate</title>
+  <meta name="description" content="Sign in to StudyMate to access your personalised study plan and context-aware chatbot.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------- Tokens ---------- */
+    :root{
+      --bg:#f5f6fd;
+      --surface:#ffffff;
+      --ink:#0b1030;
+      --ink-2:#1a1f45;
+      --muted:#6b7392;
+      --violet:#6c5ce7;
+      --mint:#12b981;
+      --amber:#ffb020;
+      --rose:#ff5c7a;
+      --sky:#3b82f6;
+      --line:rgba(11,16,48,.09);
+      --line-2:rgba(11,16,48,.06);
+      --sh-sm:0 2px 10px rgba(11,16,48,.05);
+      --sh-md:0 18px 40px -20px rgba(11,16,48,.3);
+      --sh-lg:0 40px 90px -42px rgba(28,20,90,.55);
+      --r:20px;
+    }
+
+    *,*::before,*::after{box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+      -webkit-font-smoothing:antialiased;
+      overflow-x:hidden;
+    }
+    a{text-decoration:none;}
+
+    /* ---------- Layout shell ---------- */
+    .lg-shell{
+      min-height:100vh;
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+    }
+
+    /* ---------- Left brand panel ---------- */
+    .lg-brand{
+      position:relative;overflow:hidden;color:#fff;
+      padding:48px 56px;
+      display:flex;flex-direction:column;justify-content:space-between;
+      background:
+        radial-gradient(700px 420px at 80% 8%, rgba(34,211,238,.32), transparent 60%),
+        radial-gradient(620px 380px at 6% 92%, rgba(255,92,122,.26), transparent 60%),
+        linear-gradient(160deg,#0b1030 0%, #1a1746 52%, #241a55 100%);
+    }
+    .lg-brand::before{
+      content:"";position:absolute;inset:0;pointer-events:none;opacity:.6;
+      background-image:
+        radial-gradient(1.6px 1.6px at 14% 20%, rgba(255,255,255,.8), transparent),
+        radial-gradient(1.4px 1.4px at 30% 66%, rgba(255,255,255,.55), transparent),
+        radial-gradient(1.7px 1.7px at 52% 14%, rgba(255,255,255,.7), transparent),
+        radial-gradient(1.3px 1.3px at 68% 78%, rgba(255,255,255,.5), transparent),
+        radial-gradient(1.6px 1.6px at 84% 36%, rgba(255,255,255,.75), transparent),
+        radial-gradient(1.4px 1.4px at 92% 70%, rgba(255,255,255,.55), transparent);
+      animation:lgTwinkle 6s ease-in-out infinite alternate;
+    }
+    @keyframes lgTwinkle{from{opacity:.35}to{opacity:.9}}
+
+    .lg-brand-glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;}
+    .lg-brand-glow.g1{width:380px;height:380px;background:rgba(108,92,231,.5);top:-130px;right:-110px;}
+    .lg-brand-glow.g2{width:320px;height:320px;background:rgba(34,211,238,.28);bottom:-140px;left:-100px;}
+
+    .lg-brand-top{position:relative;z-index:2;}
+    .lg-logo{
+      display:inline-flex;align-items:center;gap:11px;color:#fff;font-weight:800;font-size:20px;
+      letter-spacing:-.4px;line-height:1.1;
+    }
+    .lg-logo-mark{
+      width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
+      background:linear-gradient(140deg,#6c5ce7,#22d3ee);
+      box-shadow:0 14px 26px -12px rgba(108,92,231,.95);
+    }
+    .lg-logo small{
+      display:block;font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;
+      color:rgba(255,255,255,.55);margin-top:2px;
+    }
+    .lg-logo-accent{color:#22d3ee;}
+
+    .lg-brand-mid{position:relative;z-index:2;max-width:460px;}
+    .lg-brand-mid h1{
+      font-size:clamp(2rem,3.6vw,2.9rem);line-height:1.08;font-weight:800;
+      letter-spacing:-1.4px;margin:0 0 18px;
+    }
+    .lg-brand-mid h1 span{
+      background:linear-gradient(100deg,#22d3ee,#9b8cff 55%,#ffa8c0);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    .lg-brand-mid p{
+      font-size:16px;line-height:1.75;color:rgba(232,233,255,.75);margin:0 0 28px;
+    }
+
+    .lg-perks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;}
+    .lg-perks li{
+      display:flex;align-items:flex-start;gap:12px;font-size:14.5px;color:rgba(232,233,255,.82);
+      font-weight:500;line-height:1.5;
+    }
+    .lg-perks li::before{
+      content:"✓";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
+      flex:0 0 auto;font-size:11px;font-weight:800;color:#06251b;
+      background:linear-gradient(135deg,#12b981,#7ef0c4);
+      margin-top:1px;
+    }
+
+    .lg-brand-bottom{position:relative;z-index:2;font-size:13px;color:rgba(232,233,255,.5);}
+
+    /* ---------- Right form panel ---------- */
+    .lg-panel{
+      display:flex;align-items:center;justify-content:center;
+      padding:48px 40px;background:#fbfbfe;position:relative;
+    }
+    .lg-panel::before{
+      content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+      background-image:radial-gradient(rgba(108,92,231,.13) 1px, transparent 1px);
+      background-size:24px 24px;
+      mask-image:radial-gradient(circle at 60% 40%, #000 0%, transparent 70%);
+      -webkit-mask-image:radial-gradient(circle at 60% 40%, #000 0%, transparent 70%);
+    }
+
+    .lg-card{
+      position:relative;z-index:2;width:100%;max-width:420px;
+      background:#fff;border:1px solid var(--line);border-radius:26px;
+      box-shadow:var(--sh-md);padding:36px 34px;
+    }
+
+    .lg-card-head{margin-bottom:26px;}
+    .lg-card-head .lg-eyebrow{
+      display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+      color:var(--violet);background:rgba(108,92,231,.1);
+      padding:6px 13px;border-radius:999px;margin-bottom:14px;
+    }
+    .lg-card-head h2{
+      font-size:26px;font-weight:800;letter-spacing:-.9px;margin:0 0 8px;line-height:1.15;
+    }
+    .lg-card-head p{font-size:14.5px;color:var(--muted);margin:0;line-height:1.6;}
+
+    /* ---------- Django messages ---------- */
+    .lg-alerts{margin-bottom:18px;}
+    .lg-alert{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:12px 15px;border-radius:13px;margin-bottom:10px;
+      font-size:13.5px;font-weight:600;line-height:1.45;
+      animation:lgDrop .35s ease;
+    }
+    @keyframes lgDrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+    .lg-alert.success{background:#e9fbf3;color:#0b6b4a;border:1px solid #b7edd6;}
+    .lg-alert.error{background:#fdecef;color:#a11a36;border:1px solid #f8c6d0;}
+    .lg-alert.warning{background:#fff6e5;color:#8a5b00;border:1px solid #ffe0a8;}
+    .lg-alert.info{background:#eef1ff;color:#2b3a8f;border:1px solid #cfd6ff;}
+    .lg-alert button{
+      background:transparent;border:none;font-size:18px;line-height:1;cursor:pointer;
+      color:inherit;opacity:.55;padding:0 2px;transition:.2s;
+    }
+    .lg-alert button:hover{opacity:1;transform:scale(1.15);}
+
+    /* ---------- Form ---------- */
+    .lg-field{margin-bottom:18px;}
+    .lg-label{
+      display:block;font-size:12.5px;font-weight:700;letter-spacing:.3px;
+      color:var(--ink-2);margin-bottom:8px;
+    }
+    .lg-input-wrap{position:relative;}
+    .lg-input-ico{
+      position:absolute;left:15px;top:50%;transform:translateY(-50%);
+      width:19px;height:19px;color:var(--muted);pointer-events:none;
+      transition:color .2s;
+    }
+    .lg-input{
+      width:100%;font-family:inherit;font-size:15px;font-weight:500;color:var(--ink);
+      padding:14px 16px 14px 46px;border-radius:14px;
+      border:1.5px solid var(--line);background:#fbfbfe;
+      transition:border-color .2s, box-shadow .2s, background .2s;
+      outline:none;
+    }
+    .lg-input::placeholder{color:#a3a9c0;font-weight:500;}
+    .lg-input:hover{background:#fff;}
+    .lg-input:focus{
+      background:#fff;border-color:var(--violet);
+      box-shadow:0 0 0 4px rgba(108,92,231,.13);
+    }
+    .lg-input:focus + .lg-input-ico,
+    .lg-input-wrap:focus-within .lg-input-ico{color:var(--violet);}
+
+    .lg-input.lg-has-toggle{padding-right:48px;}
+    .lg-eye{
+      position:absolute;right:12px;top:50%;transform:translateY(-50%);
+      width:34px;height:34px;border-radius:10px;border:none;background:transparent;
+      display:grid;place-items:center;cursor:pointer;color:var(--muted);
+      transition:background .2s, color .2s;
+    }
+    .lg-eye:hover{background:rgba(108,92,231,.1);color:var(--violet);}
+
+    .lg-row{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      margin:4px 0 22px;flex-wrap:wrap;
+    }
+    .lg-check{
+      display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;
+      color:var(--ink-2);cursor:pointer;user-select:none;
+    }
+    .lg-check input{
+      width:18px;height:18px;border-radius:6px;accent-color:var(--violet);
+      cursor:pointer;margin:0;
+    }
+    .lg-forgot{
+      font-size:13.5px;font-weight:700;color:var(--violet);
+      transition:color .2s;
+    }
+    .lg-forgot:hover{color:#4f3fd4;text-decoration:underline;}
+
+    .lg-submit{
+      width:100%;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+      font-family:inherit;font-size:15.5px;font-weight:700;letter-spacing:.2px;
+      padding:15px 24px;border-radius:14px;border:none;cursor:pointer;color:#fff;
+      background:linear-gradient(135deg,#6c5ce7 0%,#4f7dff 55%,#22d3ee 130%);
+      box-shadow:0 16px 32px -14px rgba(108,92,231,.9);
+      transition:transform .22s ease, box-shadow .22s ease, filter .22s ease;
+    }
+    .lg-submit:hover{transform:translateY(-2px);box-shadow:0 22px 40px -16px rgba(108,92,231,1);}
+    .lg-submit:active{transform:translateY(0);filter:brightness(.97);}
+    .lg-submit svg{transition:transform .22s ease;}
+    .lg-submit:hover svg{transform:translateX(3px);}
+
+    .lg-divider{
+      display:flex;align-items:center;gap:14px;margin:24px 0 20px;
+      font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.4px;
+    }
+    .lg-divider::before,.lg-divider::after{
+      content:"";flex:1;height:1px;background:var(--line);
+    }
+
+    .lg-alt{
+      width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+      font-family:inherit;font-size:14.5px;font-weight:700;color:var(--ink);
+      padding:13px 22px;border-radius:14px;border:1.5px solid var(--line);background:#fff;
+      transition:transform .2s, border-color .2s, color .2s, box-shadow .2s;
+    }
+    .lg-alt:hover{
+      transform:translateY(-2px);border-color:rgba(108,92,231,.4);
+      color:var(--violet);box-shadow:var(--sh-sm);
+    }
+
+    .lg-foot{
+      text-align:center;font-size:13.8px;color:var(--muted);margin-top:24px;
+    }
+    .lg-foot a{color:var(--violet);font-weight:700;}
+    .lg-foot a:hover{text-decoration:underline;}
+
+    .lg-back{
+      display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;
+      color:var(--muted);margin-bottom:18px;transition:color .2s;
+    }
+    .lg-back:hover{color:var(--violet);}
+    .lg-back svg{transition:transform .2s;}
+    .lg-back:hover svg{transform:translateX(-3px);}
+
+    /* ---------- Responsive ---------- */
+    @media (max-width:960px){
+      .lg-shell{grid-template-columns:1fr;}
+      .lg-brand{padding:38px 34px;min-height:auto;}
+      .lg-brand-mid{margin:36px 0 30px;max-width:none;}
+      .lg-brand-bottom{display:none;}
+      .lg-panel{padding:36px 24px 48px;}
+    }
+    @media (max-width:480px){
+      .lg-brand{padding:30px 22px;}
+      .lg-brand-mid h1{font-size:1.75rem;letter-spacing:-1px;}
+      .lg-panel{padding:28px 18px 40px;}
+      .lg-card{padding:28px 22px;border-radius:22px;}
+      .lg-card-head h2{font-size:22px;}
+      .lg-row{align-items:flex-start;flex-direction:column;gap:14px;}
+    }
+  </style>
 </head>
+
 <body>
-<form action="/myapp/login_post" method="post">
-    <label for="name">Name</label>
-    <input type="text" name="name" id="name" >
-    <label for="password">Password</label>
-    <input type="password" id="password" name="password">
-    <button type="submit">Login</button>
-    <a href="/myapp/forgotpassword">Forgot password</a>
-</form>
+
+<div class="lg-shell">
+
+  <!-- ================= LEFT BRAND PANEL ================= -->
+  <aside class="lg-brand">
+    <span class="lg-brand-glow g1"></span>
+    <span class="lg-brand-glow g2"></span>
+
+    <div class="lg-brand-top">
+      <a href="/myapp/" class="lg-logo">
+        <span class="lg-logo-mark">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/>
+            <path d="M9 8h6M9 12h4"/>
+          </svg>
+        </span>
+        <span>
+          Study<span class="lg-logo-accent">Mate</span>
+          <small>Study Planner</small>
+        </span>
+      </a>
+    </div>
+
+    <div class="lg-brand-mid">
+      <h1>Welcome back.<br><span>Let's get to work.</span></h1>
+      <p>
+        Your study plan is waiting — with today's sessions, pending topics and
+        deadlines already lined up. Sign in to pick up exactly where you left off.
+      </p>
+
+      <ul class="lg-perks">
+        <li>Your personalised timetable and reminders are saved</li>
+        <li>Chat with the assistant about today's plan</li>
+        <li>Track progress across every subject</li>
+      </ul>
+    </div>
+
+    <div class="lg-brand-bottom">
+      © <script>document.write(new Date().getFullYear());</script> StudyMate · Plan smarter, not longer.
+    </div>
+  </aside>
+
+  <!-- ================= RIGHT LOGIN PANEL ================= -->
+  <main class="lg-panel">
+    <div class="lg-card">
+
+      <a href="/myapp/" class="lg-back">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        Back to home
+      </a>
+
+      <div class="lg-card-head">
+        <span class="lg-eyebrow">Log in</span>
+        <h2>Sign in to your account</h2>
+        <p>Enter your name and password to open your study plan.</p>
+      </div>
+
+      <!-- ================= DJANGO MESSAGES ================= -->
+      {% if messages %}
+        <div class="lg-alerts">
+          {% for i in messages %}
+            <div class="lg-alert {% if i.tags == 'error' %}error{% elif i.tags == 'success' %}success{% elif i.tags == 'warning' %}warning{% else %}info{% endif %}">
+              <span style="flex:1;">{{ i }}</span>
+              <button type="button"
+                      onclick="var el=this.parentElement; el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(function(){el.remove();}, 300);"
+                      aria-label="Close">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- ================= LOGIN FORM ================= -->
+      <form action="/myapp/login_post" method="post" autocomplete="on">
+        {% csrf_token %}
+
+        <div class="lg-field">
+          <label for="name" class="lg-label">Name</label>
+          <div class="lg-input-wrap">
+            <svg class="lg-input-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <input type="text" name="name" id="name" class="lg-input"
+                   placeholder="e.g. Aarav Sharma" required autocomplete="username">
+          </div>
+        </div>
+
+        <div class="lg-field">
+          <label for="password" class="lg-label">Password</label>
+          <div class="lg-input-wrap">
+            <svg class="lg-input-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input type="password" name="password" id="password" class="lg-input lg-has-toggle"
+                   placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="lg-eye" id="lgEye" aria-label="Show password">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg-row">
+          <label class="lg-check">
+            <input type="checkbox" name="remember" id="remember">
+            Remember me
+          </label>
+          <a href="/myapp/forgotpassword" class="lg-forgot">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="lg-submit">
+          Log in
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+
+      <div class="lg-divider">NEW TO STUDYMATE?</div>
+
+      <a href="/myapp/register" class="lg-alt">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M19 8v6M22 11h-6"/>
+        </svg>
+        Create a free account
+      </a>
+
+      <p class="lg-foot">
+        By logging in you agree to our
+        <a href="#">Terms</a> &amp; <a href="#">Privacy Policy</a>.
+      </p>
+
+    </div>
+  </main>
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+<script>
+  /* Show / hide password */
+  (function () {
+    var btn = document.getElementById('lgEye');
+    var input = document.getElementById('password');
+    if (!btn || !input) return;
+
+    btn.addEventListener('click', function () {
+      var isPwd = input.type === 'password';
+      input.type = isPwd ? 'text' : 'password';
+      btn.setAttribute('aria-label', isPwd ? 'Hide password' : 'Show password');
+      btn.innerHTML = isPwd
+        ? '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+      input.focus();
+    });
+  })();
+
+  /* Auto-hide Django messages after 6 seconds */
+  (function () {
+    document.querySelectorAll('.lg-alert').forEach(function (el) {
+      setTimeout(function () {
+        el.style.transition = 'opacity .4s, transform .4s';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(function () { el.remove(); }, 420);
+      }, 6000);
+    });
+  })();
+</script>
+
 </body>
 </html>

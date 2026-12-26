@@ -53,6 +53,9 @@ urlpatterns=[
     path('add_study_plan',views.add_study_plan),
     path('view_study_plan',views.view_study_plan),
     path('update_task_status',views.update_task_status),
+    path('ViewStudyPlan_all',views.ViewStudyPlan_all),
+    path('change_password_user',views.change_password_user),
+    path('add_ai_chat',views.add_ai_chat),
 
 
 
