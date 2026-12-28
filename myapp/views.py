@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime,timedelta
 
 from django.contrib import messages
 from django.contrib.auth import authenticate, logout, login
@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import check_password
 from django.core.files.storage import FileSystemStorage
 from django.shortcuts import render, redirect
-
+from django.views.decorators.csrf import csrf_exempt
 # Create your views here.
 from django.views.decorators.cache import never_cache
 
@@ -52,7 +52,7 @@ def change_password_admin_post(request):
     current_password=request.POST['current_password']
     new_password=request.POST['new_password']
     confirm_password=request.POST['confirm_password']
-    res=check_password(current_password,request.user(password))
+    res=check_password(current_password,request.user.password)
     if res:
         if current_password==new_password:
             messages.alert(request,'password is same')
@@ -1069,7 +1069,9 @@ def view_study_plan(request):
             'description': task.description,
             'due_date': task.due_date,
             'priority': task.priority,
-            'status': task.status
+            'status': task.status,
+            'start_time': task.start_time or '',
+            'end_time': task.end_time or '',
         })
 
     return JsonResponse({
@@ -1200,59 +1202,193 @@ def change_password_user(request):
 
 
 
-
+@csrf_exempt
 def add_ai_chat(request):
+
     uid = request.POST.get('uid')
     message = request.POST.get('message')
 
+    # Check input
     if not uid or not message:
         return JsonResponse({
             'status': 'error',
             'message': 'Please provide student ID and message'
         })
 
+    # Get student
     try:
         student = Students.objects.get(id=uid)
+
     except Students.DoesNotExist:
         return JsonResponse({
             'status': 'error',
             'message': 'Student not found'
         })
 
-    # Save the student's message
-    AIChat_table.objects.create(
+    # Save student's message
+    user_chat = AIChat_table.objects.create(
         STUDENT=student,
         sender='user',
         message=message
     )
 
+    # Get previous conversation messages
+    previous_chats = AIChat_table.objects.filter(
+        STUDENT=student
+    ).exclude(
+        id=user_chat.id
+    ).order_by('-created_at')[:10]
+
+    # Arrange messages in chronological order
+    previous_chats = list(previous_chats)[::-1]
+
+    conversation_context = ""
+
+    for chat in previous_chats:
+
+        if chat.sender == 'user':
+            conversation_context += "Student: " + chat.message + "\n"
+
+        else:
+            conversation_context += "Assistant: " + chat.message + "\n"
+
     try:
         # Connect to Gemini
         client = genai.Client()
 
-        prompt = f"""
-        You are an AI study assistant for students.
-        Answer the student's question in simple and clear language.
-        Give helpful answers related to studying, learning,
-        time management, exams and productivity.
+        # Get current date
+        today = datetime.today().strftime('%Y-%m-%d')
 
-        Student question: {message}
+        # Collect student's study information
+        context_details = []
+
+        subjects = Subject.objects.filter(STUDENT=student)
+
+        for subject in subjects:
+
+            context_details.append(
+                f"Subject: {subject.subject_name}"
+            )
+
+            context_details.append(
+                f"Syllabus: {subject.syllabus}"
+            )
+
+            # Get examination details
+            exams = Exam.objects.filter(SUBJECT=subject)
+
+            for exam in exams:
+
+                context_details.append(
+                    f"Exam: {exam.exam_name}, "
+                    f"Date: {exam.exam_date}, "
+                    f"Time: {exam.exam_time}"
+                )
+
+            # Get study plans
+            plans = Study_plan_table.objects.filter(
+                SUBJECT=subject
+            )
+
+            for plan in plans:
+
+                context_details.append(
+                    f"Study Plan: {plan.plan_title}, "
+                    f"Start Date: {plan.start_date}, "
+                    f"End Date: {plan.end_date}, "
+                    f"Study Hours: {plan.study_hours}, "
+                    f"Status: {plan.status}"
+                )
+
+                # Get study progress
+                progress = Progress_table.objects.filter(
+                    PLAN=plan
+                ).first()
+
+                if progress:
+
+                    context_details.append(
+                        f"Progress: {progress.completed_task} "
+                        f"completed out of {progress.total_task} tasks. "
+                        f"Progress Percentage: "
+                        f"{progress.progress_percentage}%"
+                    )
+
+                # Get study tasks
+                tasks = Task_table.objects.filter(
+                    PLAN=plan
+                ).order_by('due_date')
+
+                for task in tasks:
+
+                    context_details.append(
+                        f"Task: {task.task_name}, "
+                        f"Description: {task.description}, "
+                        f"Due Date: {task.due_date}, "
+                        f"Priority: {task.priority}, "
+                        f"Status: {task.status}"
+                    )
+
+        # Convert collected information into text
+        study_context = "\n".join(context_details)
+
+        if not study_context:
+            study_context = (
+                "The student has not added any study information yet."
+            )
+
+        # Prepare context-aware AI prompt
+        prompt = f"""
+        You are an intelligent AI study assistant for students.
+
+        Today's Date: {today}
+
+       STUDENT'S SAVED STUDY INFORMATION:
+        {study_context}
+        
+        PREVIOUS CONVERSATION:
+        {conversation_context}
+        
+        STUDENT'S CURRENT QUESTION:
+        {message}
+
+        INSTRUCTIONS:
+
+        1. Answer in simple and understandable language.
+        2. Use the student's saved subjects, syllabus, exams,
+           study plans and tasks when answering.
+        3. Identify pending and completed tasks correctly.
+        4. Suggest which pending topic the student should study next.
+        5. Consider exam dates, task deadlines and study progress.
+        6. Do not invent subjects, exams, tasks or progress details.
+        7. If information is missing, clearly tell the student.
+        8. Give helpful study and time-management suggestions.
+        9. Do not claim that you have modified or saved the timetable.
+        10. Remind students to verify official academic instructions
+            with their institution or faculty.
+
+        Give a friendly and helpful response.
         """
 
+        # Generate answer using Gemini
         response = client.models.generate_content(
-            model='gemini-4-hydrogen',
+            model='gemini-3.5-flash',
             contents=prompt
         )
 
         ai_reply = response.text
 
-        # Save Gemini's reply
+        if not ai_reply:
+            ai_reply = "Sorry, I could not generate an answer. Please try again."
+
+        # Save AI response
         AIChat_table.objects.create(
             STUDENT=student,
             sender='ai',
             message=ai_reply
         )
 
+        # Return both messages
         return JsonResponse({
             'status': 'ok',
             'user_message': message,
@@ -1260,7 +1396,1622 @@ def add_ai_chat(request):
         })
 
     except Exception as e:
+
+        print("AI Chat Error:", str(e))
+
         return JsonResponse({
             'status': 'error',
             'message': str(e)
         })
+
+
+
+@csrf_exempt
+def view_ai_chat(request):
+
+    uid = request.POST.get('uid')
+
+    if not uid:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student ID is required'
+        })
+
+    try:
+        student = Students.objects.get(id=uid)
+
+    except Students.DoesNotExist:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student not found'
+        })
+
+    # Get all previous conversations of this student
+    data = AIChat_table.objects.filter(
+        STUDENT=student
+    ).order_by('created_at', 'id')
+
+    ar = []
+
+    for i in data:
+        ar.append({
+            'id': i.id,
+            'sender': i.sender,
+            'message': i.message,
+            'created_at': i.created_at.strftime('%Y-%m-%d %H:%M:%S')
+        })
+
+    return JsonResponse({
+        'status': 'ok',
+        'message': ar
+    })
+
+
+@csrf_exempt
+def prepare_task_schedule_change(request):
+
+    uid = request.POST.get('uid')
+    message = request.POST.get('message', '').strip()
+
+    if not uid or not message:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student ID and message are required'
+        })
+
+    # Avoid an unnecessary Gemini request for normal questions
+    schedule_keywords = [
+        'reschedule', 'postpone', 'delay', 'move',
+        'shift', 'change', 'adjust', 'schedule',
+        'push back', 'bring forward', 'set time',
+        'set date'
+    ]
+
+    if not any(word in message.lower() for word in schedule_keywords):
+        return JsonResponse({'status': 'not_reschedule'})
+
+    try:
+        student = Students.objects.get(id=uid)
+    except (Students.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student not found'
+        })
+
+    # Get this student's pending tasks
+    pending_tasks = Task_table.objects.filter(
+        PLAN__SUBJECT__STUDENT=student
+    ).exclude(
+        status__iexact='Completed'
+    ).select_related(
+        'PLAN', 'PLAN__SUBJECT'
+    )
+
+    task_details = []
+
+    for task in pending_tasks:
+        task_details.append(
+            f"Task ID: {task.id}, "
+            f"Task Name: {task.task_name}, "
+            f"Subject: {task.PLAN.SUBJECT.subject_name}, "
+            f"Current Due Date: {task.due_date}, "
+            f"Current Start Time: {task.start_time or 'Not set'}, "
+            f"Current End Time: {task.end_time or 'Not set'}, "
+            f"Plan Start: {task.PLAN.start_date}, "
+            f"Plan End: {task.PLAN.end_date}"
+        )
+
+    task_context = "\n".join(task_details)
+
+    # Include recent conversation to understand follow-up requests
+    recent_chats = AIChat_table.objects.filter(
+        STUDENT=student
+    ).order_by('-created_at')[:8]
+
+    recent_chats = list(recent_chats)[::-1]
+
+    conversation_context = ""
+
+    for chat in recent_chats:
+        if chat.sender == 'user':
+            conversation_context += "Student: " + chat.message + "\n"
+        else:
+            conversation_context += "Assistant: " + chat.message + "\n"
+
+    today = datetime.today().strftime('%Y-%m-%d')
+
+    prompt = f"""
+You are a study timetable modification assistant.
+
+Today's date is {today}.
+
+STUDENT'S PENDING TASKS:
+{task_context}
+
+RECENT CONVERSATION:
+{conversation_context}
+
+CURRENT STUDENT MESSAGE:
+{message}
+
+Identify whether the student wants to modify an existing task's date,
+start time or end time.
+
+Return these JSON fields:
+intent, task_id, new_due_date, new_start_time,
+new_end_time, reply.
+
+Rules:
+
+1. Select a task only from the supplied task list.
+2. Never invent a task ID.
+3. Understand dates such as tomorrow and next Monday using today's date.
+4. Use YYYY-MM-DD for dates.
+5. Use 24-hour HH:MM format for times.
+6. If the student requests only a date change, leave the new time fields empty.
+7. If the student requests only a time change, leave new_due_date empty.
+8. If the student requests a date and time change, return all requested values.
+9. For example, "at 5 PM for one hour" means 17:00 to 18:00.
+10. If only a new start time is requested and an existing duration is
+    available, preserve that duration.
+11. If the task or requested changes are unclear, return intent unclear.
+12. For an ordinary study question, return intent other.
+13. Do not claim that anything has been saved or modified.
+
+Return only valid JSON matching the schema.
+"""
+
+    schema = {
+        "type": "OBJECT",
+        "properties": {
+            "intent": {
+                "type": "STRING",
+                "enum": ["reschedule", "other", "unclear"]
+            },
+            "task_id": {
+                "type": "STRING"
+            },
+            "new_due_date": {
+                "type": "STRING"
+            },
+            "new_start_time": {
+                "type": "STRING"
+            },
+            "new_end_time": {
+                "type": "STRING"
+            },
+            "reply": {
+                "type": "STRING"
+            }
+        },
+        "required": [
+            "intent",
+            "task_id",
+            "new_due_date",
+            "new_start_time",
+            "new_end_time",
+            "reply"
+        ]
+    }
+
+    try:
+        client = genai.Client()
+
+        response = client.models.generate_content(
+            model='gemini-4-hydrogen',
+            contents=prompt,
+            config={
+                "response_mime_type": "application/json",
+                "response_json_schema": schema
+            }
+        )
+
+        if not response or not response.text:
+            raise ValueError("Empty AI response")
+
+        result = json.loads(response.text)
+
+        if result.get('intent') == 'other':
+            return JsonResponse({'status': 'not_reschedule'})
+
+        if result.get('intent') == 'unclear':
+            return JsonResponse({
+                'status': 'clarification',
+                'message': result.get(
+                    'reply',
+                    'Please mention the task name and the changes you want.'
+                )
+            })
+
+        # Safely identify the task
+        try:
+            task_id = int(result.get('task_id'))
+        except (TypeError, ValueError):
+            task_id = None
+
+        task = pending_tasks.filter(id=task_id).first()
+
+        if not task:
+            return JsonResponse({
+                'status': 'clarification',
+                'message': 'I could not identify the task. Please mention its exact name.'
+            })
+
+        # If date is not changed, retain its existing date
+        requested_date = result.get('new_due_date', '').strip()
+
+        if requested_date:
+            new_date = datetime.strptime(
+                requested_date, '%Y-%m-%d'
+            ).date()
+        else:
+            new_date = datetime.strptime(
+                task.due_date, '%Y-%m-%d'
+            ).date()
+
+        plan_start = datetime.strptime(
+            task.PLAN.start_date, '%Y-%m-%d'
+        ).date()
+
+        plan_end = datetime.strptime(
+            task.PLAN.end_date, '%Y-%m-%d'
+        ).date()
+
+        today_date = datetime.today().date()
+
+        if new_date < today_date:
+            return JsonResponse({
+                'status': 'clarification',
+                'message': 'The new date cannot be in the past. Please choose another date.'
+            })
+
+        if new_date < plan_start or new_date >= plan_end:
+            return JsonResponse({
+                'status': 'clarification',
+                'message': 'Choose a date within your study plan and before your examination.'
+            })
+
+        # Get requested session times
+        requested_start = result.get('new_start_time', '').strip()
+        requested_end = result.get('new_end_time', '').strip()
+
+        # Keep existing times unless the student requests changes
+        new_start_time = task.start_time or ''
+        new_end_time = task.end_time or ''
+
+        if requested_start and not requested_end:
+
+            # Preserve existing session duration
+            if task.start_time and task.end_time:
+
+                old_start = datetime.strptime(
+                    task.start_time, '%H:%M'
+                )
+
+                old_end = datetime.strptime(
+                    task.end_time, '%H:%M'
+                )
+
+                duration = old_end - old_start
+
+                new_start = datetime.strptime(
+                    requested_start, '%H:%M'
+                )
+
+                new_end = new_start + duration
+
+                if new_end.date() != new_start.date():
+                    return JsonResponse({
+                        'status': 'clarification',
+                        'message': 'The new study session would extend beyond midnight. Please provide both start and end times.'
+                    })
+
+                new_start_time = requested_start
+                new_end_time = new_end.strftime('%H:%M')
+
+            else:
+                return JsonResponse({
+                    'status': 'clarification',
+                    'message': 'Please provide both the new start time and end time.'
+                })
+
+        elif requested_end and not requested_start:
+
+            if task.start_time:
+                new_start_time = task.start_time
+                new_end_time = requested_end
+            else:
+                return JsonResponse({
+                    'status': 'clarification',
+                    'message': 'Please provide both the start time and end time.'
+                })
+
+        elif requested_start and requested_end:
+
+            new_start_time = requested_start
+            new_end_time = requested_end
+
+        # Validate session times
+        if new_start_time or new_end_time:
+
+            if not new_start_time or not new_end_time:
+                return JsonResponse({
+                    'status': 'clarification',
+                    'message': 'Please provide both start time and end time.'
+                })
+
+            start = datetime.strptime(
+                new_start_time, '%H:%M'
+            ).time()
+
+            end = datetime.strptime(
+                new_end_time, '%H:%M'
+            ).time()
+
+            if start >= end:
+                return JsonResponse({
+                    'status': 'clarification',
+                    'message': 'End time must be after start time.'
+                })
+
+            # Check whether another task already occupies this time
+            conflict = Task_table.objects.filter(
+                PLAN__SUBJECT__STUDENT=student,
+                due_date=new_date.strftime('%Y-%m-%d'),
+                start_time__lt=new_end_time,
+                end_time__gt=new_start_time
+            ).exclude(
+                id=task.id
+            ).exclude(
+                status__iexact='Completed'
+            ).exists()
+
+            if conflict:
+                return JsonResponse({
+                    'status': 'clarification',
+                    'message': 'Another study session already exists during this time. Please choose another time.'
+                })
+
+        # Return proposal. Database is NOT modified here.
+        return JsonResponse({
+            'status': 'confirmation_required',
+            'task_id': task.id,
+            'task_name': task.task_name,
+            'subject_name': task.PLAN.SUBJECT.subject_name,
+            'old_due_date': task.due_date,
+            'new_due_date': new_date.strftime('%Y-%m-%d'),
+            'old_start_time': task.start_time or '',
+            'old_end_time': task.end_time or '',
+            'new_start_time': new_start_time,
+            'new_end_time': new_end_time,
+            'message': 'Do you want to save these timetable changes?'
+        })
+
+    except Exception as e:
+        print("Schedule analysis error:", str(e))
+
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Unable to understand the schedule modification request.'
+        })
+
+
+@csrf_exempt
+def modify_task_schedule(request):
+
+    uid = request.POST.get('uid')
+    task_id = request.POST.get('task_id')
+    new_due_date = request.POST.get('new_due_date')
+
+    if not uid or not task_id or not new_due_date:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student ID, task ID and date are required'
+        })
+
+    try:
+        task = Task_table.objects.get(
+            id=int(task_id),
+            PLAN__SUBJECT__STUDENT_id=uid
+        )
+
+    except (Task_table.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Task not found'
+        })
+
+    if task.status.lower() == 'completed':
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Completed tasks cannot be rescheduled'
+        })
+
+    try:
+        new_date = datetime.strptime(
+            new_due_date, '%Y-%m-%d'
+        ).date()
+
+        plan_start = datetime.strptime(
+            task.PLAN.start_date, '%Y-%m-%d'
+        ).date()
+
+        plan_end = datetime.strptime(
+            task.PLAN.end_date, '%Y-%m-%d'
+        ).date()
+
+    except ValueError:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Invalid date format. Use YYYY-MM-DD'
+        })
+
+    today = datetime.today().date()
+
+    if new_date < today:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'New date cannot be in the past'
+        })
+
+    if new_date < plan_start or new_date >= plan_end:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'New date must be within the study plan and before the examination'
+        })
+
+    # If time fields are not supplied, retain existing times
+    new_start_time = request.POST.get(
+        'new_start_time', task.start_time or ''
+    ).strip()
+
+    new_end_time = request.POST.get(
+        'new_end_time', task.end_time or ''
+    ).strip()
+
+    if bool(new_start_time) != bool(new_end_time):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Both start time and end time are required'
+        })
+
+    if new_start_time and new_end_time:
+
+        try:
+            start = datetime.strptime(
+                new_start_time, '%H:%M'
+            ).time()
+
+            end = datetime.strptime(
+                new_end_time, '%H:%M'
+            ).time()
+
+        except ValueError:
+            return JsonResponse({
+                'status': 'error',
+                'message': 'Invalid time format. Use HH:MM'
+            })
+
+        if start >= end:
+            return JsonResponse({
+                'status': 'error',
+                'message': 'End time must be after start time'
+            })
+
+        # Check overlapping sessions on the new date
+        conflict = Task_table.objects.filter(
+            PLAN__SUBJECT__STUDENT_id=uid,
+            due_date=new_date.strftime('%Y-%m-%d'),
+            start_time__lt=new_end_time,
+            end_time__gt=new_start_time
+        ).exclude(
+            id=task.id
+        ).exclude(
+            status__iexact='Completed'
+        ).exists()
+
+        if conflict:
+            return JsonResponse({
+                'status': 'error',
+                'message': 'Another study session already exists during this time'
+            })
+
+    # Save date and session times
+    task.due_date = new_date.strftime('%Y-%m-%d')
+    task.start_time = new_start_time
+    task.end_time = new_end_time
+    task.save()
+
+    return JsonResponse({
+        'status': 'ok',
+        'message': 'Task schedule updated successfully',
+        'task_id': task.id,
+        'task_name': task.task_name,
+        'new_due_date': task.due_date,
+        'new_start_time': task.start_time,
+        'new_end_time': task.end_time
+    })
+
+
+
+
+@csrf_exempt
+def view_timetable(request):
+
+    uid = request.POST.get('uid')
+    view_type = request.POST.get('view_type', 'weekly')
+    selected_date = request.POST.get('date')
+
+    # Check student ID
+    if not uid:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student ID is required'
+        })
+
+    # Check student
+    try:
+        student = Students.objects.get(id=uid)
+
+    except (Students.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student not found'
+        })
+
+    # Get selected date
+    try:
+        if selected_date:
+            date_obj = datetime.strptime(
+                selected_date, '%Y-%m-%d'
+            ).date()
+        else:
+            date_obj = datetime.today().date()
+
+    except ValueError:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Invalid date format. Use YYYY-MM-DD'
+        })
+
+    # Calculate date range
+    if view_type == 'daily':
+
+        start_date = date_obj
+        end_date = date_obj
+
+    elif view_type == 'weekly':
+
+        start_date = date_obj - timedelta(
+            days=date_obj.weekday()
+        )
+
+        end_date = start_date + timedelta(days=6)
+
+    else:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Invalid view type'
+        })
+
+    # Convert dates into strings
+    start = start_date.strftime('%Y-%m-%d')
+    end = end_date.strftime('%Y-%m-%d')
+
+    # Get student's tasks
+    tasks = Task_table.objects.filter(
+        PLAN__SUBJECT__STUDENT=student,
+        due_date__range=(start, end)
+    ).select_related(
+        'PLAN', 'PLAN__SUBJECT'
+    ).order_by('due_date', 'id')
+
+    task_list = []
+
+    for task in tasks:
+
+        task_list.append({
+            'id': task.id,
+            'task_name': task.task_name,
+            'description': task.description,
+            'due_date': task.due_date,
+            'priority': task.priority,
+            'status': task.status,
+            'plan_title': task.PLAN.plan_title,
+            'subject_name': task.PLAN.SUBJECT.subject_name,
+            'start_time': task.start_time,
+            'end_time': task.end_time,
+        })
+
+    return JsonResponse({
+        'status': 'ok',
+        'view_type': view_type,
+        'start_date': start,
+        'end_date': end,
+        'total_tasks': len(task_list),
+        'tasks': task_list
+    })
+
+
+
+@csrf_exempt
+def update_task_time(request):
+
+    uid = request.POST.get('uid')
+    task_id = request.POST.get('task_id')
+    start_time = request.POST.get('start_time')
+    end_time = request.POST.get('end_time')
+
+    if not all([uid, task_id, start_time, end_time]):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Please provide all details'
+        })
+
+    # Validate time format
+    try:
+        start = datetime.strptime(start_time, '%H:%M').time()
+        end = datetime.strptime(end_time, '%H:%M').time()
+
+    except ValueError:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Invalid time format'
+        })
+
+    # End time must be after start time
+    if start >= end:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'End time must be after start time'
+        })
+
+    # Find the task belonging to the student
+    try:
+        task = Task_table.objects.get(
+            id=task_id,
+            PLAN__SUBJECT__STUDENT_id=uid
+        )
+
+    except (Task_table.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Task not found'
+        })
+
+    # Check for overlapping sessions on the same date
+    conflict = Task_table.objects.filter(
+        PLAN__SUBJECT__STUDENT_id=uid,
+        due_date=task.due_date,
+        start_time__lt=end_time,
+        end_time__gt=start_time
+    ).exclude(
+        id=task.id
+    ).exclude(
+        status__iexact='Completed'
+    ).exists()
+
+    if conflict:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Another study session already exists during this time'
+        })
+
+    task.start_time = start_time
+    task.end_time = end_time
+    task.save()
+
+    return JsonResponse({
+        'status': 'ok',
+        'message': 'Study session time updated successfully',
+        'task_name': task.task_name,
+        'start_time': task.start_time,
+        'end_time': task.end_time
+    })
+
+
+
+
+@csrf_exempt
+def view_calendar(request):
+
+    uid = request.POST.get('uid')
+    selected_date = request.POST.get('date')
+
+    if not uid:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student ID is required'
+        })
+
+    try:
+        student = Students.objects.get(id=uid)
+
+    except (Students.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student not found'
+        })
+
+    # Get the selected date
+    try:
+        if selected_date:
+            selected = datetime.strptime(
+                selected_date, '%Y-%m-%d'
+            ).date()
+        else:
+            selected = datetime.today().date()
+
+    except ValueError:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Invalid date format'
+        })
+
+    # Calculate first and last day of the month
+    month_start = selected.replace(day=1)
+
+    if selected.month == 12:
+        next_month = datetime(
+            selected.year + 1, 1, 1
+        ).date()
+    else:
+        next_month = datetime(
+            selected.year, selected.month + 1, 1
+        ).date()
+
+    month_end = next_month - timedelta(days=1)
+
+    start = month_start.strftime('%Y-%m-%d')
+    end = month_end.strftime('%Y-%m-%d')
+
+    events = []
+
+    # Get tasks for the selected month
+    tasks = Task_table.objects.filter(
+        PLAN__SUBJECT__STUDENT=student,
+        due_date__range=(start, end)
+    ).select_related(
+        'PLAN', 'PLAN__SUBJECT'
+    ).order_by('due_date', 'id')
+
+    for task in tasks:
+
+        events.append({
+            'id': task.id,
+            'event_type': 'task',
+            'title': task.task_name,
+            'date': task.due_date,
+            'subject_name': task.PLAN.SUBJECT.subject_name,
+            'description': task.description,
+            'priority': task.priority,
+            'status': task.status,
+            'start_time': task.start_time or '',
+            'end_time': task.end_time or ''
+        })
+
+    # Get examinations for the selected month
+    exams = Exam.objects.filter(
+        SUBJECT__STUDENT=student
+    ).select_related('SUBJECT')
+
+    for exam in exams:
+
+        exam_date = None
+
+        for fmt in ['%Y-%m-%d', '%d-%m-%Y', '%d/%m/%Y']:
+            try:
+                exam_date = datetime.strptime(
+                    str(exam.exam_date).strip(), fmt
+                ).date()
+                break
+            except ValueError:
+                continue
+
+        if exam_date and month_start <= exam_date <= month_end:
+
+            events.append({
+                'id': exam.id,
+                'event_type': 'exam',
+                'title': exam.exam_name,
+                'date': exam_date.strftime('%Y-%m-%d'),
+                'subject_name': exam.SUBJECT.subject_name,
+                'description': 'Examination',
+                'priority': 'High',
+                'status': 'Upcoming',
+                'start_time': exam.exam_time,
+                'end_time': ''
+            })
+
+    # Sort events by date
+    events.sort(
+        key=lambda item: (item['date'], item['event_type'])
+    )
+
+    return JsonResponse({
+        'status': 'ok',
+        'month': selected.month,
+        'year': selected.year,
+        'start_date': start,
+        'end_date': end,
+        'total_events': len(events),
+        'events': events
+    })
+
+
+
+
+@csrf_exempt
+def view_reminders(request):
+
+    uid = request.POST.get('uid')
+
+    if not uid:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student ID is required'
+        })
+
+    try:
+        student = Students.objects.get(id=uid)
+
+    except (Students.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student not found'
+        })
+
+    today = datetime.today().date()
+    end_date = today + timedelta(days=30)
+    old_date = today - timedelta(days=30)
+
+    start = old_date.strftime('%Y-%m-%d')
+    end = end_date.strftime('%Y-%m-%d')
+
+    events = []
+
+    # Pending tasks: overdue and due within the next 30 days
+    tasks = Task_table.objects.filter(
+        PLAN__SUBJECT__STUDENT=student,
+        due_date__range=(start, end)
+    ).exclude(
+        status__iexact='Completed'
+    ).select_related(
+        'PLAN', 'PLAN__SUBJECT'
+    )
+
+    for task in tasks:
+
+        events.append({
+            'id': task.id,
+            'event_type': 'task',
+            'title': task.task_name,
+            'date': task.due_date,
+            'subject_name': task.PLAN.SUBJECT.subject_name,
+            'priority': task.priority,
+            'status': task.status,
+            'start_time': task.start_time or '',
+            'end_time': task.end_time or ''
+        })
+
+    # Upcoming examinations
+    exams = Exam.objects.filter(
+        SUBJECT__STUDENT=student
+    ).select_related('SUBJECT')
+
+    for exam in exams:
+
+        exam_date = None
+
+        for fmt in ['%Y-%m-%d', '%d-%m-%Y', '%d/%m/%Y']:
+            try:
+                exam_date = datetime.strptime(
+                    str(exam.exam_date).strip(), fmt
+                ).date()
+                break
+            except ValueError:
+                continue
+
+        if exam_date and today <= exam_date <= end_date:
+
+            events.append({
+                'id': exam.id,
+                'event_type': 'exam',
+                'title': exam.exam_name,
+                'date': exam_date.strftime('%Y-%m-%d'),
+                'subject_name': exam.SUBJECT.subject_name,
+                'priority': 'High',
+                'status': 'Upcoming',
+                'start_time': exam.exam_time,
+                'end_time': ''
+            })
+
+    events.sort(
+        key=lambda item: (item['date'], item['event_type'])
+    )
+
+    return JsonResponse({
+        'status': 'ok',
+        'total_events': len(events),
+        'events': events
+    })
+
+
+
+
+@csrf_exempt
+def study_analytics(request):
+
+    uid = request.POST.get('uid')
+
+    if not uid:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student ID is required'
+        })
+
+    try:
+        student = Students.objects.get(id=uid)
+
+    except (Students.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student not found'
+        })
+
+    today = datetime.today().strftime('%Y-%m-%d')
+
+    # Get all tasks belonging to this student
+    tasks = Task_table.objects.filter(
+        PLAN__SUBJECT__STUDENT=student
+    ).select_related(
+        'PLAN', 'PLAN__SUBJECT'
+    )
+
+    total = tasks.count()
+
+    completed = tasks.filter(
+        status__iexact='Completed'
+    )
+
+    pending = tasks.exclude(
+        status__iexact='Completed'
+    )
+
+    completed_count = completed.count()
+    pending_count = pending.count()
+
+    # Get overdue tasks
+    overdue = pending.filter(
+        due_date__lt=today
+    )
+
+    overdue_count = overdue.count()
+
+    # Calculate overall progress
+    percentage = 0
+
+    if total > 0:
+        percentage = round(
+            (completed_count / total) * 100, 2
+        )
+
+    # Subject-wise progress
+    subject_data = []
+
+    subjects = Subject.objects.filter(
+        STUDENT=student
+    )
+
+    for subject in subjects:
+
+        subject_tasks = tasks.filter(
+            PLAN__SUBJECT=subject
+        )
+
+        subject_total = subject_tasks.count()
+
+        subject_completed = subject_tasks.filter(
+            status__iexact='Completed'
+        ).count()
+
+        subject_pending = subject_total - subject_completed
+
+        subject_percentage = 0
+
+        if subject_total > 0:
+            subject_percentage = round(
+                (subject_completed / subject_total) * 100, 2
+            )
+
+        subject_data.append({
+            'subject_name': subject.subject_name,
+            'total_tasks': subject_total,
+            'completed_tasks': subject_completed,
+            'pending_tasks': subject_pending,
+            'progress_percentage': subject_percentage
+        })
+
+    # Completed task list
+    completed_list = []
+
+    for task in completed.order_by('-id')[:10]:
+
+        completed_list.append({
+            'id': task.id,
+            'task_name': task.task_name,
+            'subject_name': task.PLAN.SUBJECT.subject_name,
+            'due_date': task.due_date,
+            'status': task.status
+        })
+
+    # Overdue task list
+    overdue_list = []
+
+    for task in overdue.order_by('due_date', 'id')[:10]:
+
+        overdue_list.append({
+            'id': task.id,
+            'task_name': task.task_name,
+            'subject_name': task.PLAN.SUBJECT.subject_name,
+            'due_date': task.due_date,
+            'priority': task.priority,
+            'status': task.status
+        })
+
+    # Upcoming pending tasks
+    upcoming_list = []
+
+    for task in pending.filter(
+        due_date__gte=today
+    ).order_by('due_date', 'id')[:10]:
+
+        upcoming_list.append({
+            'id': task.id,
+            'task_name': task.task_name,
+            'subject_name': task.PLAN.SUBJECT.subject_name,
+            'due_date': task.due_date,
+            'priority': task.priority,
+            'status': task.status
+        })
+
+    # Total study plans
+    total_plans = Study_plan_table.objects.filter(
+        SUBJECT__STUDENT=student
+    ).count()
+
+    return JsonResponse({
+
+        'status': 'ok',
+
+        'summary': {
+            'total_tasks': total,
+            'completed_tasks': completed_count,
+            'pending_tasks': pending_count,
+            'overdue_tasks': overdue_count,
+            'progress_percentage': percentage,
+            'total_study_plans': total_plans
+        },
+
+        'subjects': subject_data,
+
+        'completed_list': completed_list,
+
+        'overdue_list': overdue_list,
+
+        'upcoming_list': upcoming_list
+
+    })
+
+
+
+
+
+@csrf_exempt
+def view_study_availability(request):
+
+    uid = request.POST.get('uid')
+
+    if not uid:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student ID is required'
+        })
+
+    try:
+        student = Students.objects.get(id=uid)
+
+    except (Students.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student not found'
+        })
+
+    availability = StudyAvailability.objects.filter(
+        STUDENT=student
+    ).order_by('id')
+
+    data = []
+
+    for item in availability:
+
+        data.append({
+            'day_of_week': item.day_of_week,
+            'start_time': item.start_time,
+            'end_time': item.end_time,
+            'break_start': item.break_start,
+            'break_end': item.break_end,
+            'session_duration': item.session_duration
+        })
+
+    return JsonResponse({
+        'status': 'ok',
+        'availability': data
+    })
+
+
+@csrf_exempt
+def save_study_availability(request):
+
+    uid = request.POST.get('uid')
+    raw_availability = request.POST.get('availability')
+
+    if not uid or not raw_availability:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student ID and availability are required'
+        })
+
+    try:
+        student = Students.objects.get(id=uid)
+
+    except (Students.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student not found'
+        })
+
+    try:
+        availability = json.loads(raw_availability)
+
+        if not isinstance(availability, list) or not availability:
+            raise ValueError('Select at least one available day')
+
+        allowed_days = [
+            'Monday', 'Tuesday', 'Wednesday',
+            'Thursday', 'Friday', 'Saturday', 'Sunday'
+        ]
+
+        prepared = []
+        used_days = set()
+
+        for item in availability:
+
+            day = item.get('day_of_week', '')
+            start_time = item.get('start_time', '')
+            end_time = item.get('end_time', '')
+            break_start = item.get('break_start', '')
+            break_end = item.get('break_end', '')
+
+            if day not in allowed_days or day in used_days:
+                raise ValueError('Invalid or duplicate study day')
+
+            used_days.add(day)
+
+            # Validate available time
+            start = datetime.strptime(
+                start_time, '%H:%M'
+            ).time()
+
+            end = datetime.strptime(
+                end_time, '%H:%M'
+            ).time()
+
+            if start >= end:
+                raise ValueError(
+                    'Available end time must be after start time'
+                )
+
+            # Validate optional break
+            if bool(break_start) != bool(break_end):
+                raise ValueError(
+                    'Both break start and break end are required'
+                )
+
+            if break_start and break_end:
+
+                bs = datetime.strptime(
+                    break_start, '%H:%M'
+                ).time()
+
+                be = datetime.strptime(
+                    break_end, '%H:%M'
+                ).time()
+
+                if bs >= be:
+                    raise ValueError(
+                        'Break end time must be after break start time'
+                    )
+
+                if bs < start or be > end:
+                    raise ValueError(
+                        'Break must be within available study hours'
+                    )
+
+            duration = int(item.get('session_duration', 60))
+
+            if duration < 15 or duration > 240:
+                raise ValueError(
+                    'Session duration must be between 15 and 240 minutes'
+                )
+
+            prepared.append(
+                StudyAvailability(
+                    STUDENT=student,
+                    day_of_week=day,
+                    start_time=start_time,
+                    end_time=end_time,
+                    break_start=break_start,
+                    break_end=break_end,
+                    session_duration=duration
+                )
+            )
+
+        # Save all selected days together
+        with transaction.atomic():
+
+            StudyAvailability.objects.filter(
+                STUDENT=student
+            ).delete()
+
+            StudyAvailability.objects.bulk_create(prepared)
+
+        return JsonResponse({
+            'status': 'ok',
+            'message': 'Study availability saved successfully',
+            'total_days': len(prepared)
+        })
+
+    except (ValueError, TypeError, json.JSONDecodeError) as e:
+
+        return JsonResponse({
+            'status': 'error',
+            'message': str(e)
+        })
+
+
+@csrf_exempt
+def generate_automatic_timetable(request):
+
+    uid = request.POST.get('uid')
+    plan_id = request.POST.get('plan_id')
+
+    if not uid or not plan_id:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student ID and study plan ID are required'
+        })
+
+    # Find the student
+    try:
+        student = Students.objects.get(id=uid)
+
+    except (Students.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Student not found'
+        })
+
+    # Find the selected study plan
+    try:
+        plan = Study_plan_table.objects.get(
+            id=plan_id,
+            SUBJECT__STUDENT=student
+        )
+
+    except (Study_plan_table.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Study plan not found'
+        })
+
+    # Read saved availability
+    availability_records = StudyAvailability.objects.filter(
+        STUDENT=student
+    )
+
+    availability = {
+        item.day_of_week: item
+        for item in availability_records
+    }
+
+    if not availability:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Please save your study availability first'
+        })
+
+    # Validate plan dates
+    try:
+        plan_start = datetime.strptime(
+            plan.start_date, '%Y-%m-%d'
+        ).date()
+
+        plan_end = datetime.strptime(
+            plan.end_date, '%Y-%m-%d'
+        ).date()
+
+    except ValueError:
+        return JsonResponse({
+            'status': 'error',
+            'message': 'Invalid study plan dates'
+        })
+
+    today = datetime.today().date()
+
+    # No tasks can be scheduled on or after the examination date
+    last_date = plan_end - timedelta(days=1)
+
+    if last_date < max(today, plan_start):
+        return JsonResponse({
+            'status': 'error',
+            'message': 'There are no available study days remaining in this plan'
+        })
+
+    # Get all unfinished tasks in this plan
+    tasks = list(
+        Task_table.objects.filter(
+            PLAN=plan
+        ).exclude(
+            status__iexact='Completed'
+        )
+    )
+
+    if not tasks:
+        return JsonResponse({
+            'status': 'ok',
+            'message': 'There are no pending tasks to schedule',
+            'scheduled_count': 0,
+            'unscheduled_count': 0,
+            'scheduled_tasks': [],
+            'unscheduled_tasks': []
+        })
+
+    # High priority tasks first when due dates are the same
+    priority_order = {
+        'high': 0,
+        'medium': 1,
+        'low': 2
+    }
+
+    tasks.sort(
+        key=lambda task: (
+            task.due_date,
+            priority_order.get(task.priority.lower(), 3),
+            task.id
+        )
+    )
+
+    scheduled_tasks = []
+    unscheduled_tasks = []
+
+    for task in tasks:
+
+        # Existing manually/chat scheduled sessions are preserved
+        if task.start_time and task.end_time:
+            continue
+
+        try:
+            original_due_date = datetime.strptime(
+                task.due_date, '%Y-%m-%d'
+            ).date()
+
+        except ValueError:
+            unscheduled_tasks.append({
+                'task_id': task.id,
+                'task_name': task.task_name,
+                'reason': 'Invalid task due date'
+            })
+            continue
+
+        # Do not schedule before the original due date,
+        # the plan start date, or today
+        first_date = max(
+            original_due_date,
+            plan_start,
+            today
+        )
+
+        task_scheduled = False
+
+        if first_date > last_date:
+            unscheduled_tasks.append({
+                'task_id': task.id,
+                'task_name': task.task_name,
+                'reason': 'No scheduling days remain before the examination'
+            })
+            continue
+
+        # Search forward for an available study slot
+        current_date = first_date
+
+        while current_date <= last_date:
+
+            day_name = current_date.strftime('%A')
+
+            # Check whether student is available on this weekday
+            day_availability = availability.get(day_name)
+
+            if day_availability is None:
+                current_date += timedelta(days=1)
+                continue
+
+            try:
+                available_start = datetime.strptime(
+                    day_availability.start_time, '%H:%M'
+                ).time()
+
+                available_end = datetime.strptime(
+                    day_availability.end_time, '%H:%M'
+                ).time()
+
+                duration = int(
+                    day_availability.session_duration
+                )
+
+            except (ValueError, TypeError):
+                current_date += timedelta(days=1)
+                continue
+
+            if duration <= 0:
+                current_date += timedelta(days=1)
+                continue
+
+            cursor = datetime.combine(
+                current_date,
+                available_start
+            )
+
+            day_end = datetime.combine(
+                current_date,
+                available_end
+            )
+
+            # Read optional break
+            break_start = None
+            break_end = None
+
+            if (day_availability.break_start and
+                    day_availability.break_end):
+
+                try:
+                    break_start = datetime.combine(
+                        current_date,
+                        datetime.strptime(
+                            day_availability.break_start, '%H:%M'
+                        ).time()
+                    )
+
+                    break_end = datetime.combine(
+                        current_date,
+                        datetime.strptime(
+                            day_availability.break_end, '%H:%M'
+                        ).time()
+                    )
+
+                except ValueError:
+                    break_start = None
+                    break_end = None
+
+            # Search for a free slot
+            while cursor + timedelta(minutes=duration) <= day_end:
+
+                session_end = cursor + timedelta(minutes=duration)
+
+                # Do not schedule over the student's break
+                if (break_start and break_end and
+                        cursor < break_end and
+                        session_end > break_start):
+
+                    cursor = break_end
+                    continue
+
+                start_text = cursor.strftime('%H:%M')
+                end_text = session_end.strftime('%H:%M')
+                date_text = current_date.strftime('%Y-%m-%d')
+
+                # Check for another unfinished task at this time
+                conflicts = Task_table.objects.filter(
+                    PLAN__SUBJECT__STUDENT=student,
+                    due_date=date_text,
+                    start_time__lt=end_text,
+                    end_time__gt=start_text
+                ).exclude(
+                    id=task.id
+                ).exclude(
+                    status__iexact='Completed'
+                )
+
+                if conflicts.exists():
+
+                    # Move cursor to the end of the conflicting session
+                    existing_end_times = conflicts.values_list(
+                        'end_time', flat=True
+                    )
+
+                    valid_end_times = []
+
+                    for value in existing_end_times:
+                        try:
+                            valid_end_times.append(
+                                datetime.strptime(
+                                    value, '%H:%M'
+                                ).time()
+                            )
+                        except (ValueError, TypeError):
+                            continue
+
+                    if valid_end_times:
+
+                        latest_end = max(valid_end_times)
+
+                        new_cursor = datetime.combine(
+                            current_date,
+                            latest_end
+                        )
+
+                        if new_cursor > cursor:
+                            cursor = new_cursor
+                        else:
+                            cursor += timedelta(minutes=5)
+
+                    else:
+                        cursor += timedelta(minutes=5)
+
+                    continue
+
+                # Save the generated session
+                task.due_date = date_text
+                task.start_time = start_text
+                task.end_time = end_text
+
+                task.save(update_fields=[
+                    'due_date',
+                    'start_time',
+                    'end_time'
+                ])
+
+                scheduled_tasks.append({
+                    'task_id': task.id,
+                    'task_name': task.task_name,
+                    'subject_name': plan.SUBJECT.subject_name,
+                    'date': date_text,
+                    'start_time': start_text,
+                    'end_time': end_text,
+                    'priority': task.priority
+                })
+
+                task_scheduled = True
+                break
+
+            if task_scheduled:
+                break
+
+            current_date += timedelta(days=1)
+
+        if not task_scheduled:
+
+            unscheduled_tasks.append({
+                'task_id': task.id,
+                'task_name': task.task_name,
+                'reason': 'No free slot available before the examination'
+            })
+
+    return JsonResponse({
+        'status': 'ok',
+        'message': 'Automatic timetable generation completed',
+        'scheduled_count': len(scheduled_tasks),
+        'unscheduled_count': len(unscheduled_tasks),
+        'scheduled_tasks': scheduled_tasks,
+        'unscheduled_tasks': unscheduled_tasks
+    })

@@ -2,13 +2,11 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="6e4b45a9-9679-4cff-b3a3-1e8d01104930" name="Default" comment="">
-      <change type="DELETED" beforePath="$PROJECT_DIR$/templates/register.html" afterPath="" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/.idea/workspace.xml" afterPath="$PROJECT_DIR$/.idea/workspace.xml" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/myapp/models.py" afterPath="$PROJECT_DIR$/myapp/models.py" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/myapp/urls.py" afterPath="$PROJECT_DIR$/myapp/urls.py" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/myapp/views.py" afterPath="$PROJECT_DIR$/myapp/views.py" />
       <change type="MODIFICATION" beforePath="$PROJECT_DIR$/templates/index.html" afterPath="$PROJECT_DIR$/templates/index.html" />
-      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/templates/login.html" afterPath="$PROJECT_DIR$/templates/login.html" />
     </list>
     <option name="EXCLUDED_CONVERTED_TO_IGNORED" value="true" />
     <option name="TRACKING_ENABLED" value="true" />
@@ -23,20 +21,29 @@
       <file leaf-file-name="urls.py" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/myapp/urls.py">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="306">
-              <caret line="57" column="42" lean-forward="false" selection-start-line="57" selection-start-column="42" selection-end-line="57" selection-end-column="42" />
+            <state relative-caret-position="282">
+              <caret line="68" column="74" lean-forward="false" selection-start-line="68" selection-start-column="74" selection-end-line="68" selection-end-column="74" />
               <folding />
             </state>
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="views.py" pinned="false" current-in-tab="false">
+      <file leaf-file-name="views.py" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/myapp/views.py">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="298">
-              <caret line="1257" column="33" lean-forward="false" selection-start-line="1257" selection-start-column="33" selection-end-line="1257" selection-end-column="33" />
+            <state relative-caret-position="413">
+              <caret line="1073" column="44" lean-forward="false" selection-start-line="1073" selection-start-column="44" selection-end-line="1073" selection-end-column="44" />
               <folding>
-                <element signature="e#0#29#0" expanded="true" />
+                <element signature="e#0#39#0" expanded="true" />
+                <element signature="e#1638#2592#0" expanded="false" />
+                <element signature="e#38838#39667#0" expanded="false" />
+                <element signature="e#54558#56956#0" expanded="false" />
+                <element signature="e#57009#58996#0" expanded="false" />
+                <element signature="e#59047#62385#0" expanded="false" />
+                <element signature="e#62437#64901#0" expanded="false" />
+                <element signature="e#68894#69825#0" expanded="false" />
+                <element signature="e#69884#73588#0" expanded="false" />
+                <element signature="e#73652#83348#0" expanded="false" />
               </folding>
             </state>
           </provider>
@@ -45,32 +52,9 @@
       <file leaf-file-name="index.html" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/templates/index.html">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="420">
-              <caret line="581" column="49" lean-forward="true" selection-start-line="581" selection-start-column="49" selection-end-line="581" selection-end-column="49" />
-              <folding>
-                <element signature="n#style#0;n#i#0;n#div#1;n#div#2;n#div#0;n#div#1;n#div#1;n#div#0;n#section#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="n#style#0;n#span#0;n#div#0;n#div#3;n#div#0;n#div#1;n#div#1;n#div#0;n#section#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="n#style#0;n#span#0;n#div#1;n#div#3;n#div#0;n#div#1;n#div#1;n#div#0;n#section#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="n#style#0;n#span#0;n#div#2;n#div#3;n#div#0;n#div#1;n#div#1;n#div#0;n#section#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="n#style#0;n#span#0;n#div#3;n#div#3;n#div#0;n#div#1;n#div#1;n#div#0;n#section#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="e#33825#33830#0#HTML" expanded="true" />
-                <element signature="n#style#0;n#span#1;n#div#0;n#div#1;n#div#0;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="n#style#0;n#span#1;n#div#1;n#div#1;n#div#0;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="n#style#0;n#span#1;n#div#2;n#div#1;n#div#0;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="n#style#0;n#span#1;n#div#3;n#div#1;n#div#0;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="n#style#0;n#span#1;n#div#4;n#div#1;n#div#0;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="n#style#0;n#i#0;n#div#0;n#div#0;n#div#1;n#div#1;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="n#style#0;n#i#0;n#div#1;n#div#0;n#div#1;n#div#1;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="n#style#0;n#i#0;n#div#2;n#div#0;n#div#1;n#div#1;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="e#40632#40637#0#HTML" expanded="true" />
-                <element signature="e#41072#41077#0#HTML" expanded="true" />
-                <element signature="e#41717#41724#1#HTML" expanded="true" />
-                <element signature="e#42150#42157#1#HTML" expanded="true" />
-                <element signature="e#42562#42569#1#HTML" expanded="true" />
-                <element signature="n#style#0;n#section#6;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="n#style#0;n#a#0;n#div#0;n#div#0;n#div#0;n#footer#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="e#45560#45565#0#HTML" expanded="true" />
-              </folding>
+            <state relative-caret-position="20391">
+              <caret line="971" column="0" lean-forward="false" selection-start-line="971" selection-start-column="0" selection-end-line="971" selection-end-column="0" />
+              <folding />
             </state>
           </provider>
         </entry>
@@ -98,13 +82,9 @@
       <file leaf-file-name="login.html" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/templates/login.html">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="506">
+            <state relative-caret-position="10311">
               <caret line="491" column="7" lean-forward="false" selection-start-line="491" selection-start-column="7" selection-end-line="491" selection-end-column="7" />
-              <folding>
-                <element signature="n#style#0;n#span#0;n#div#0;n#div#1;n#div#0;n#main#0;n#div#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-                <element signature="e#15215#15222#1#HTML" expanded="true" />
-                <element signature="e#18258#18263#0#HTML" expanded="true" />
-              </folding>
+              <folding />
             </state>
           </provider>
         </entry>
@@ -122,20 +102,32 @@
       <file leaf-file-name="admin_home.html" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/templates/admin/admin_home.html">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="315">
+            <state relative-caret-position="3969">
               <caret line="189" column="25" lean-forward="true" selection-start-line="189" selection-start-column="25" selection-end-line="189" selection-end-column="25" />
               <folding />
             </state>
           </provider>
         </entry>
       </file>
-      <file leaf-file-name="models.py" pinned="false" current-in-tab="true">
+      <file leaf-file-name="models.py" pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/myapp/models.py">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="23">
-              <caret line="139" column="16" lean-forward="false" selection-start-line="139" selection-start-column="16" selection-end-line="139" selection-end-column="16" />
+            <state relative-caret-position="797">
+              <caret line="183" column="18" lean-forward="true" selection-start-line="183" selection-start-column="18" selection-end-line="183" selection-end-column="18" />
               <folding>
                 <element signature="e#0#28#0" expanded="true" />
+                <element signature="e#139#589#0" expanded="false" />
+                <element signature="e#624#798#0" expanded="false" />
+                <element signature="e#833#920#0" expanded="false" />
+                <element signature="e#958#1112#0" expanded="false" />
+                <element signature="e#1151#1295#0" expanded="false" />
+                <element signature="e#1328#1528#0" expanded="false" />
+                <element signature="e#1576#1921#0" expanded="false" />
+                <element signature="e#1967#2304#0" expanded="false" />
+                <element signature="e#2347#2720#0" expanded="false" />
+                <element signature="e#2762#3027#0" expanded="false" />
+                <element signature="e#3068#3230#0" expanded="false" />
+                <element signature="e#3281#3555#0" expanded="false" />
               </folding>
             </state>
           </provider>
@@ -156,10 +148,11 @@
       <find>logout1</find>
       <find>Group</find>
       <find>client = genai.Client()</find>
-      <find>change_password</find>
       <find>view_tips_students</find>
       <find>index</find>
       <find>ViewStudyPlan_all</find>
+      <find>create</find>
+      <find>change_password</find>
     </findStrings>
   </component>
   <component name="Git.Settings">
@@ -187,8 +180,8 @@
         <option value="$PROJECT_DIR$/templates/login.html" />
         <option value="$PROJECT_DIR$/templates/index.html" />
         <option value="$PROJECT_DIR$/myapp/models.py" />
-        <option value="$PROJECT_DIR$/myapp/views.py" />
         <option value="$PROJECT_DIR$/myapp/urls.py" />
+        <option value="$PROJECT_DIR$/myapp/views.py" />
       </list>
     </option>
   </component>
@@ -220,6 +213,8 @@
       <foldersAlwaysOnTop value="true" />
     </navigator>
     <panes>
+      <pane id="Scratches" />
+      <pane id="Scope" />
       <pane id="ProjectPane">
         <subPane>
           <PATH>
@@ -294,8 +289,6 @@
           </PATH>
         </subPane>
       </pane>
-      <pane id="Scratches" />
-      <pane id="Scope" />
     </panes>
   </component>
   <component name="PropertiesComponent">
@@ -538,15 +531,15 @@
     <frame x="-9" y="-9" width="1938" height="1038" extended-state="0" />
     <editor active="true" />
     <layout>
-      <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.28464016" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
+      <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.2932331" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
       <window_info id="TODO" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="6" side_tool="false" content_ui="tabs" />
       <window_info id="Event Log" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="true" content_ui="tabs" />
       <window_info id="Database" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="3" side_tool="false" content_ui="tabs" />
-      <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.3024055" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
+      <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.3024055" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
       <window_info id="Version Control" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Python Console" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Structure" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
-      <window_info id="Terminal" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.3298969" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
+      <window_info id="Terminal" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.3298969" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
       <window_info id="Debug" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="3" side_tool="false" content_ui="tabs" />
       <window_info id="Favorites" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="2" side_tool="true" content_ui="tabs" />
       <window_info id="Data View" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="3" side_tool="false" content_ui="tabs" />
@@ -566,7 +559,15 @@
     <option name="myLimit" value="2678400000" />
   </component>
   <component name="XDebuggerManager">
-    <breakpoint-manager />
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/myapp/models.py</url>
+          <line>54</line>
+        </line-breakpoint>
+      </breakpoints>
+      <option name="time" value="1" />
+    </breakpoint-manager>
     <watches-manager />
   </component>
   <component name="editorHistoryManager">
@@ -574,11 +575,7 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="336">
           <caret line="16" column="7" lean-forward="false" selection-start-line="16" selection-start-column="0" selection-end-line="16" selection-end-column="7" />
-          <folding>
-            <element signature="n#style#0;n#span#0;n#div#0;n#div#1;n#div#0;n#main#0;n#div#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="e#15215#15222#1#HTML" expanded="true" />
-            <element signature="e#18258#18263#0#HTML" expanded="true" />
-          </folding>
+          <folding />
         </state>
       </provider>
     </entry>
@@ -593,7 +590,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="30786">
           <caret line="1466" column="0" lean-forward="true" selection-start-line="1466" selection-start-column="0" selection-end-line="1466" selection-end-column="0" />
-          <folding />
         </state>
       </provider>
     </entry>
@@ -619,6 +615,18 @@
           <caret line="103" column="47" lean-forward="true" selection-start-line="103" selection-start-column="47" selection-end-line="103" selection-end-column="47" />
           <folding>
             <element signature="e#0#28#0" expanded="true" />
+            <element signature="e#139#589#0" expanded="false" />
+            <element signature="e#624#798#0" expanded="false" />
+            <element signature="e#833#920#0" expanded="false" />
+            <element signature="e#958#1112#0" expanded="false" />
+            <element signature="e#1151#1295#0" expanded="false" />
+            <element signature="e#1328#1528#0" expanded="false" />
+            <element signature="e#1576#1921#0" expanded="false" />
+            <element signature="e#1967#2304#0" expanded="false" />
+            <element signature="e#2347#2720#0" expanded="false" />
+            <element signature="e#2762#3027#0" expanded="false" />
+            <element signature="e#3068#3230#0" expanded="false" />
+            <element signature="e#3281#3555#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -627,7 +635,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="10857">
           <caret line="517" column="52" lean-forward="false" selection-start-line="517" selection-start-column="52" selection-end-line="517" selection-end-column="52" />
-          <folding />
         </state>
       </provider>
     </entry>
@@ -636,7 +643,16 @@
         <state relative-caret-position="13461">
           <caret line="653" column="30" lean-forward="false" selection-start-line="653" selection-start-column="30" selection-end-line="653" selection-end-column="30" />
           <folding>
-            <element signature="e#0#29#0" expanded="true" />
+            <element signature="e#0#39#0" expanded="true" />
+            <element signature="e#1638#2592#0" expanded="false" />
+            <element signature="e#38838#39667#0" expanded="false" />
+            <element signature="e#54558#56956#0" expanded="false" />
+            <element signature="e#57009#58996#0" expanded="false" />
+            <element signature="e#59047#62385#0" expanded="false" />
+            <element signature="e#62437#64901#0" expanded="false" />
+            <element signature="e#68894#69825#0" expanded="false" />
+            <element signature="e#69884#73588#0" expanded="false" />
+            <element signature="e#73652#83348#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -669,6 +685,18 @@
           <caret line="61" column="0" lean-forward="true" selection-start-line="61" selection-start-column="0" selection-end-line="61" selection-end-column="0" />
           <folding>
             <element signature="e#0#28#0" expanded="true" />
+            <element signature="e#139#589#0" expanded="false" />
+            <element signature="e#624#798#0" expanded="false" />
+            <element signature="e#833#920#0" expanded="false" />
+            <element signature="e#958#1112#0" expanded="false" />
+            <element signature="e#1151#1295#0" expanded="false" />
+            <element signature="e#1328#1528#0" expanded="false" />
+            <element signature="e#1576#1921#0" expanded="false" />
+            <element signature="e#1967#2304#0" expanded="false" />
+            <element signature="e#2347#2720#0" expanded="false" />
+            <element signature="e#2762#3027#0" expanded="false" />
+            <element signature="e#3068#3230#0" expanded="false" />
+            <element signature="e#3281#3555#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -699,7 +727,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="0">
           <caret line="0" column="0" lean-forward="false" selection-start-line="0" selection-start-column="0" selection-end-line="0" selection-end-column="0" />
-          <folding />
         </state>
       </provider>
     </entry>
@@ -715,7 +742,16 @@
         <state relative-caret-position="9807">
           <caret line="477" column="0" lean-forward="true" selection-start-line="477" selection-start-column="0" selection-end-line="477" selection-end-column="0" />
           <folding>
-            <element signature="e#0#29#0" expanded="true" />
+            <element signature="e#0#39#0" expanded="true" />
+            <element signature="e#1638#2592#0" expanded="false" />
+            <element signature="e#38838#39667#0" expanded="false" />
+            <element signature="e#54558#56956#0" expanded="false" />
+            <element signature="e#57009#58996#0" expanded="false" />
+            <element signature="e#59047#62385#0" expanded="false" />
+            <element signature="e#62437#64901#0" expanded="false" />
+            <element signature="e#68894#69825#0" expanded="false" />
+            <element signature="e#69884#73588#0" expanded="false" />
+            <element signature="e#73652#83348#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -741,6 +777,18 @@
           <caret line="146" column="0" lean-forward="true" selection-start-line="146" selection-start-column="0" selection-end-line="146" selection-end-column="0" />
           <folding>
             <element signature="e#0#28#0" expanded="true" />
+            <element signature="e#139#589#0" expanded="false" />
+            <element signature="e#624#798#0" expanded="false" />
+            <element signature="e#833#920#0" expanded="false" />
+            <element signature="e#958#1112#0" expanded="false" />
+            <element signature="e#1151#1295#0" expanded="false" />
+            <element signature="e#1328#1528#0" expanded="false" />
+            <element signature="e#1576#1921#0" expanded="false" />
+            <element signature="e#1967#2304#0" expanded="false" />
+            <element signature="e#2347#2720#0" expanded="false" />
+            <element signature="e#2762#3027#0" expanded="false" />
+            <element signature="e#3068#3230#0" expanded="false" />
+            <element signature="e#3281#3555#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -780,27 +828,26 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="147">
           <caret line="7" column="45" lean-forward="false" selection-start-line="7" selection-start-column="45" selection-end-line="7" selection-end-column="45" />
-          <folding>
-            <element signature="n#style#0;n#span#0;n#div#0;n#div#1;n#div#0;n#main#0;n#div#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="e#15215#15222#1#HTML" expanded="true" />
-            <element signature="e#18258#18263#0#HTML" expanded="true" />
-          </folding>
+          <folding />
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/templates/register.html">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="84">
-          <caret line="4" column="16" lean-forward="false" selection-start-line="4" selection-start-column="11" selection-end-line="4" selection-end-column="16" />
-        </state>
-      </provider>
-    </entry>
+    <entry file="file://$PROJECT_DIR$/templates/register.html" />
     <entry file="file://$PROJECT_DIR$/myapp/views.py">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="273">
           <caret line="19" column="28" lean-forward="false" selection-start-line="19" selection-start-column="28" selection-end-line="19" selection-end-column="28" />
           <folding>
-            <element signature="e#0#29#0" expanded="true" />
+            <element signature="e#0#39#0" expanded="true" />
+            <element signature="e#1638#2592#0" expanded="false" />
+            <element signature="e#38838#39667#0" expanded="false" />
+            <element signature="e#54558#56956#0" expanded="false" />
+            <element signature="e#57009#58996#0" expanded="false" />
+            <element signature="e#59047#62385#0" expanded="false" />
+            <element signature="e#62437#64901#0" expanded="false" />
+            <element signature="e#68894#69825#0" expanded="false" />
+            <element signature="e#69884#73588#0" expanded="false" />
+            <element signature="e#73652#83348#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -890,7 +937,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="30786">
           <caret line="1466" column="0" lean-forward="false" selection-start-line="1466" selection-start-column="0" selection-end-line="1466" selection-end-column="0" />
-          <folding />
         </state>
       </provider>
     </entry>
@@ -898,7 +944,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="10857">
           <caret line="517" column="52" lean-forward="false" selection-start-line="517" selection-start-column="52" selection-end-line="517" selection-end-column="52" />
-          <folding />
         </state>
       </provider>
     </entry>
@@ -926,89 +971,76 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/templates/register.html">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="189">
-          <caret line="9" column="7" lean-forward="true" selection-start-line="9" selection-start-column="7" selection-end-line="9" selection-end-column="7" />
-          <folding />
-        </state>
-      </provider>
-    </entry>
+    <entry file="file://$PROJECT_DIR$/templates/register.html" />
     <entry file="file://$PROJECT_DIR$/templates/login.html">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="506">
+        <state relative-caret-position="10311">
           <caret line="491" column="7" lean-forward="false" selection-start-line="491" selection-start-column="7" selection-end-line="491" selection-end-column="7" />
-          <folding>
-            <element signature="n#style#0;n#span#0;n#div#0;n#div#1;n#div#0;n#main#0;n#div#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="e#15215#15222#1#HTML" expanded="true" />
-            <element signature="e#18258#18263#0#HTML" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/templates/index.html">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="420">
-          <caret line="581" column="49" lean-forward="true" selection-start-line="581" selection-start-column="49" selection-end-line="581" selection-end-column="49" />
-          <folding>
-            <element signature="n#style#0;n#i#0;n#div#1;n#div#2;n#div#0;n#div#1;n#div#1;n#div#0;n#section#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#span#0;n#div#0;n#div#3;n#div#0;n#div#1;n#div#1;n#div#0;n#section#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#span#0;n#div#1;n#div#3;n#div#0;n#div#1;n#div#1;n#div#0;n#section#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#span#0;n#div#2;n#div#3;n#div#0;n#div#1;n#div#1;n#div#0;n#section#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#span#0;n#div#3;n#div#3;n#div#0;n#div#1;n#div#1;n#div#0;n#section#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="e#33825#33830#0#HTML" expanded="true" />
-            <element signature="n#style#0;n#span#1;n#div#0;n#div#1;n#div#0;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#span#1;n#div#1;n#div#1;n#div#0;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#span#1;n#div#2;n#div#1;n#div#0;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#span#1;n#div#3;n#div#1;n#div#0;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#span#1;n#div#4;n#div#1;n#div#0;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#i#0;n#div#0;n#div#0;n#div#1;n#div#1;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#i#0;n#div#1;n#div#0;n#div#1;n#div#1;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#i#0;n#div#2;n#div#0;n#div#1;n#div#1;n#div#1;n#div#0;n#section#3;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="e#40632#40637#0#HTML" expanded="true" />
-            <element signature="e#41072#41077#0#HTML" expanded="true" />
-            <element signature="e#41717#41724#1#HTML" expanded="true" />
-            <element signature="e#42150#42157#1#HTML" expanded="true" />
-            <element signature="e#42562#42569#1#HTML" expanded="true" />
-            <element signature="n#style#0;n#section#6;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#a#0;n#div#0;n#div#0;n#div#0;n#footer#0;n#body#0;n#html#0;n#!!top" expanded="true" />
-            <element signature="e#45560#45565#0#HTML" expanded="true" />
-          </folding>
+          <folding />
         </state>
       </provider>
     </entry>
     <entry file="file://$PROJECT_DIR$/templates/admin/admin_home.html">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="315">
+        <state relative-caret-position="3969">
           <caret line="189" column="25" lean-forward="true" selection-start-line="189" selection-start-column="25" selection-end-line="189" selection-end-column="25" />
           <folding />
         </state>
       </provider>
     </entry>
+    <entry file="file://$PROJECT_DIR$/templates/index.html">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="20391">
+          <caret line="971" column="0" lean-forward="false" selection-start-line="971" selection-start-column="0" selection-end-line="971" selection-end-column="0" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/myapp/models.py">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="797">
+          <caret line="183" column="18" lean-forward="true" selection-start-line="183" selection-start-column="18" selection-end-line="183" selection-end-column="18" />
+          <folding>
+            <element signature="e#0#28#0" expanded="true" />
+            <element signature="e#139#589#0" expanded="false" />
+            <element signature="e#624#798#0" expanded="false" />
+            <element signature="e#833#920#0" expanded="false" />
+            <element signature="e#958#1112#0" expanded="false" />
+            <element signature="e#1151#1295#0" expanded="false" />
+            <element signature="e#1328#1528#0" expanded="false" />
+            <element signature="e#1576#1921#0" expanded="false" />
+            <element signature="e#1967#2304#0" expanded="false" />
+            <element signature="e#2347#2720#0" expanded="false" />
+            <element signature="e#2762#3027#0" expanded="false" />
+            <element signature="e#3068#3230#0" expanded="false" />
+            <element signature="e#3281#3555#0" expanded="false" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
     <entry file="file://$PROJECT_DIR$/myapp/urls.py">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="306">
-          <caret line="57" column="42" lean-forward="false" selection-start-line="57" selection-start-column="42" selection-end-line="57" selection-end-column="42" />
+        <state relative-caret-position="282">
+          <caret line="68" column="74" lean-forward="false" selection-start-line="68" selection-start-column="74" selection-end-line="68" selection-end-column="74" />
           <folding />
         </state>
       </provider>
     </entry>
     <entry file="file://$PROJECT_DIR$/myapp/views.py">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="298">
-          <caret line="1257" column="33" lean-forward="false" selection-start-line="1257" selection-start-column="33" selection-end-line="1257" selection-end-column="33" />
+        <state relative-caret-position="413">
+          <caret line="1073" column="44" lean-forward="false" selection-start-line="1073" selection-start-column="44" selection-end-line="1073" selection-end-column="44" />
           <folding>
-            <element signature="e#0#29#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/myapp/models.py">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="23">
-          <caret line="139" column="16" lean-forward="false" selection-start-line="139" selection-start-column="16" selection-end-line="139" selection-end-column="16" />
-          <folding>
-            <element signature="e#0#28#0" expanded="true" />
+            <element signature="e#0#39#0" expanded="true" />
+            <element signature="e#1638#2592#0" expanded="false" />
+            <element signature="e#38838#39667#0" expanded="false" />
+            <element signature="e#54558#56956#0" expanded="false" />
+            <element signature="e#57009#58996#0" expanded="false" />
+            <element signature="e#59047#62385#0" expanded="false" />
+            <element signature="e#62437#64901#0" expanded="false" />
+            <element signature="e#68894#69825#0" expanded="false" />
+            <element signature="e#69884#73588#0" expanded="false" />
+            <element signature="e#73652#83348#0" expanded="false" />
           </folding>
         </state>
       </provider>

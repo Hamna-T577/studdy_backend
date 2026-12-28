@@ -56,6 +56,20 @@ urlpatterns=[
     path('ViewStudyPlan_all',views.ViewStudyPlan_all),
     path('change_password_user',views.change_password_user),
     path('add_ai_chat',views.add_ai_chat),
+    path('view_ai_chat',views.view_ai_chat),
+    path('modify_task_schedule',views.modify_task_schedule),
+    path('prepare_task_schedule_change',views.prepare_task_schedule_change),
+    path('view_timetable',views.view_timetable),
+    path('update_task_time',views.update_task_time),
+    path('view_calendar',views.view_calendar),
+    path('view_reminders',views.view_reminders),
+    path('study_analytics',views.study_analytics),
+    path('save_study_availability',views.save_study_availability),
+    path('view_study_availability',views.view_study_availability),
+    path('generate_automatic_timetable',views.generate_automatic_timetable),
+
+
+
 
 
 

@@ -140,6 +140,9 @@ class Task_table(models.Model):
     created_date=models.CharField(max_length=100)
     status=models.CharField(max_length=100)
 
+    start_time = models.CharField(max_length=5, blank=True, default='')
+    end_time = models.CharField(max_length=5, blank=True, default='')
+
 
 
 
@@ -156,3 +159,32 @@ class AIChat_table(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
 
+class StudyAvailability(models.Model):
+
+    STUDENT = models.ForeignKey(
+        Students,
+        on_delete=models.CASCADE
+    )
+
+    day_of_week = models.CharField(max_length=10)
+
+    start_time = models.CharField(max_length=5)
+
+    end_time = models.CharField(max_length=5)
+
+    break_start = models.CharField(
+        max_length=5,
+        blank=True,
+        default=''
+    )
+
+    break_end = models.CharField(
+        max_length=5,
+        blank=True,
+        default=''
+    )
+
+    session_duration = models.IntegerField(default=60)
+
+    class Meta:
+        unique_together = ('STUDENT', 'day_of_week')
