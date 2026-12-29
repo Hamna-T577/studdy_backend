@@ -696,7 +696,8 @@ def view_grp(request):
     data=Group_table.objects.filter(STUDENT_id=uid)
     for i in data:
         ar.append({
-            'id':i.id,
+            'group_table_id':i.id,
+            'owner_id':i.STUDENT_id,
             'grp_name':i.group_name,
             'grp_description':i.group_description,
             'date':i.created_date,
@@ -3015,3 +3016,80 @@ def generate_automatic_timetable(request):
         'scheduled_tasks': scheduled_tasks,
         'unscheduled_tasks': unscheduled_tasks
     })
+
+
+
+
+def user_sendchat(request):
+    FROM_id=request.POST['from_id']
+    TOID_id=request.POST['to_id']
+    group_table_id=request.POST['group_table_id']
+    # print(FROM_id, TOID_id,"Lk")
+    msg=request.POST['message']
+    from  datetime import datetime
+    c=Chat_table()
+    c.GROUP_TABLE_id=group_table_id
+    c.FROMID=FROM_id
+    c.TOID=TOID_id
+    c.message=msg
+    c.date=datetime.now()
+    c.save()
+    return JsonResponse({'status':"ok"})
+@csrf_exempt
+def user_viewchat(request):
+    from_id=request.POST['from_id']
+    to_id=request.POST['to_id']
+    group_table_id=request.POST['group_table_id']
+    # print(to_id)
+    l=[]
+    data=Chat_table.objects.filter(GROUP_TABLE_id=group_table_id).order_by('id')
+
+    for res in data:
+        l.append({'id':res.id,'from':res.FROMID,'to':res.TOID,'msg':res.message,'date':res.date})
+    return JsonResponse({'status':"ok",'data':l})
+
+def view_others_grp(request):
+    uid=request.POST['uid']
+    data=Group_table.objects.exclude(STUDENT_id=uid)
+    ar=[]
+    for i in data:
+        ar.append({
+            'id': i.id,
+            'grp_name': i.group_name,
+            'grp_description': i.group_description,
+            'date': i.created_date,
+            'status': i.group_status,
+
+        })
+        return JsonResponse({"status": 'ok', 'message': ar})
+
+
+def join_to_grp(request):
+    uid=request.POST['uid']
+    gid=request.POST['gid']
+    obj=Joined_group_table()
+    obj.joined_date=datetime.today()
+    obj.STUDENT_id=uid
+    obj.GROUP_TABLE_id=gid
+    obj.status='joined'
+    obj.member_role='member'
+    obj.save()
+    return JsonResponse({"status":"ok"})
+
+def view_joined_grp(request):
+    uid=request.POST['uid']
+    data=Joined_group_table.objects.filter(STUDENT_id=uid)
+    ar=[]
+    for i in data:
+        ar.append({
+            'id': i.id,
+            'group_table_id':i.GROUP_TABLE.id,
+            'owner_id':i.GROUP_TABLE.STUDENT.id,
+            'group_name':i.GROUP_TABLE.group_name,
+            'description':i.GROUP_TABLE.group_description,
+            'joined_date': i.joined_date,
+            'member_role': i.member_role,
+            'status': i.status,
+
+        })
+    return JsonResponse({"status": 'ok', 'message': ar})

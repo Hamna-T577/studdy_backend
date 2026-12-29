@@ -108,13 +108,12 @@ class Group_table(models.Model):
     group_status=models.CharField(max_length=100)
 
 
-
-
 class Chat_table(models.Model):
     GROUP_TABLE=models.ForeignKey(Group_table,on_delete=models.CASCADE)
     message=models.CharField(max_length=100)
-    message_type=models.CharField(max_length=100)
-
+    FROMID=models.CharField(max_length=100)
+    TOID=models.CharField(max_length=100)
+    date=models.CharField(max_length=100)
 
 
 

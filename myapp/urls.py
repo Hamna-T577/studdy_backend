@@ -67,6 +67,13 @@ urlpatterns=[
     path('save_study_availability',views.save_study_availability),
     path('view_study_availability',views.view_study_availability),
     path('generate_automatic_timetable',views.generate_automatic_timetable),
+    path('user_sendchat',views.user_sendchat),
+    path('user_viewchat',views.user_viewchat),
+    path('view_others_grp',views.view_others_grp),
+    path('join_to_grp',views.join_to_grp),
+    path('view_joined_grp',views.view_joined_grp),
+
+
 
 
 
